@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.state/
+.databricks/
+data/
+node_modules/
+uv.lock
+mlflow.db
+mlruns/

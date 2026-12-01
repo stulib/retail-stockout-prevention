@@ -1,0 +1,16 @@
+resources:
+  pipelines:
+    freshmart_ingest:
+      name: freshmart-ingest
+      catalog: ${var.catalog}
+      schema: bronze
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      libraries:
+        - file: {path: ../src/pipeline/bronze.py}
+        - file: {path: ../src/pipeline/silver.py}
+        - file: {path: ../src/pipeline/gold.py}
+      configuration:
+        freshmart.catalog: ${var.catalog}
+        freshmart.landing_path: /Volumes/${var.catalog}/raw/landing

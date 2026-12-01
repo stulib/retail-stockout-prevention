@@ -1,0 +1,23 @@
+resources:
+  apps:
+    freshmart_app:
+      name: freshmart-replenishment
+      description: FreshMart store-manager replenishment queue and Genie Q&A
+      source_code_path: ../app
+      user_api_scopes:
+        - dashboards.genie
+      resources:
+        - name: database
+          database:
+            instance_name: ${resources.database_instances.freshmart_lb.name}
+            database_name: freshmart
+            permission: CAN_CONNECT_AND_CREATE
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: genie-space
+          genie_space:
+            name: FreshMart Replenishment
+            space_id: ${var.genie_space_id}
+            permission: CAN_RUN

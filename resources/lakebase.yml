@@ -1,0 +1,5 @@
+resources:
+  database_instances:
+    freshmart_lb:
+      name: freshmart-lb
+      capacity: CU_1

@@ -1,0 +1,33 @@
+resources:
+  jobs:
+    freshmart_e2e:
+      name: freshmart-e2e
+      description: Daily FreshMart run — ingest, forecast, score + explain, govern, sync to Lakebase
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: llm_endpoint
+          default: ${var.llm_endpoint}
+      tasks:
+        - task_key: ingest
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.freshmart_ingest.id}
+        - task_key: train_forecast
+          depends_on: [{task_key: ingest}]
+          notebook_task: {notebook_path: ../notebooks/01_train_forecast.ipynb}
+        - task_key: score_and_explain
+          depends_on: [{task_key: train_forecast}]
+          notebook_task: {notebook_path: ../notebooks/02_score_and_explain.ipynb}
+        - task_key: governance
+          depends_on: [{task_key: score_and_explain}]
+          notebook_task:
+            notebook_path: ../notebooks/03_governance.ipynb
+            # Skip the ~50-minute group-membership proof in scheduled runs (see notebook 03).
+            base_parameters: {run_policy_proof: "false"}
+        - task_key: lakebase_sync
+          depends_on: [{task_key: governance}]
+          notebook_task:
+            notebook_path: ../notebooks/04_lakebase_and_loop.ipynb
+            # Scheduled runs never write simulated manager actions (see notebook 04).
+            base_parameters: {run_demo_actions: "false"}

@@ -1,0 +1,1641 @@
+=== 2026-11-29T21:46:38Z executing notebooks/01_train_forecast.ipynb
+[NbConvertApp] Converting notebook notebooks/01_train_forecast.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 19908 bytes to notebooks/01_train_forecast.ipynb
+=== 2026-11-29T21:49:21Z finished notebooks/01_train_forecast.ipynb
+=== 2026-11-29T22:02:49Z executing notebooks/02_score_and_explain.ipynb
+[NbConvertApp] Converting notebook notebooks/02_score_and_explain.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 39885 bytes to notebooks/02_score_and_explain.ipynb
+=== 2026-11-29T22:08:24Z finished notebooks/02_score_and_explain.ipynb
+=== 2026-11-29T23:25:45Z executing notebooks/03_governance.ipynb
+[NbConvertApp] Converting notebook notebooks/03_governance.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+Traceback (most recent call last):
+  File "/Users/<user>/retail-stockout-prevention/.venv/bin/jupyter-nbconvert", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/jupyter_core/application.py", line 284, in launch_instance
+    super().launch_instance(argv=argv, **kwargs)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/traitlets/config/application.py", line 1080, in launch_instance
+    app.start()
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 420, in start
+    self.convert_notebooks()
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 597, in convert_notebooks
+    self.convert_single_notebook(notebook_filename)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 563, in convert_single_notebook
+    output, resources = self.export_single_notebook(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 487, in export_single_notebook
+    output, resources = self.exporter.from_filename(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 201, in from_filename
+    return self.from_file(f, resources=resources, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 220, in from_file
+    return self.from_notebook_node(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/notebook.py", line 36, in from_notebook_node
+    nb_copy, resources = super().from_notebook_node(nb, resources, **kw)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 154, in from_notebook_node
+    nb_copy, resources = self._preprocess(nb_copy, resources)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 353, in _preprocess
+    nbc, resc = preprocessor(nbc, resc)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/base.py", line 48, in __call__
+    return self.preprocess(nb, resources)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 103, in preprocess
+    self.preprocess_cell(cell, resources, index)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 124, in preprocess_cell
+    cell = self.execute_cell(cell, index, store_history=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/jupyter_core/utils/__init__.py", line 165, in wrapped
+    return loop.run_until_complete(inner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbclient/client.py", line 1062, in async_execute_cell
+    await self._check_raise_for_error(cell, cell_index, exec_reply)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
+    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
+nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
+------------------
+spark.sql(f"""CREATE OR REPLACE TABLE {C}.gold.store_directory
+COMMENT 'Governed store directory. store_manager_email is PII (masked for non-admins).'
+AS SELECT store_id, store_name, region, sq_ft, store_manager_email FROM {C}.silver.stores""")
+spark.sql(f"""CREATE OR REPLACE FUNCTION {C}.gov.mask_email(email STRING) RETURNS STRING
+COMMENT 'Shows full email only to supply_chain_admins'
+RETURN CASE WHEN is_account_group_member('supply_chain_admins') OR is_member('supply_chain_admins') THEN email
+            ELSE concat(substr(email, 1, 2), '***@', split(email, '@')[1]) END""")
+spark.sql(f"""CREATE OR REPLACE FUNCTION {C}.gov.region_filter(region STRING) RETURNS BOOLEAN
+COMMENT 'Admins see all regions; regional_managers_<region> see only their region'
+RETURN is_account_group_member('supply_chain_admins') OR is_member('supply_chain_admins')
+    OR is_account_group_member(concat('regional_managers_', lower(region)))
+    OR is_member(concat('regional_managers_', lower(region)))""")
+spark.sql(f"ALTER TABLE {C}.gold.store_directory ALTER COLUMN store_manager_email SET MASK {C}.gov.mask_email")
+spark.sql(f"ALTER TABLE {C}.gold.store_directory ALTER COLUMN store_manager_email SET TAGS ('pii' = 'email')")
+spark.sql(f"ALTER TABLE {C}.gold.store_directory SET TAGS ('domain' = 'supply_chain', 'data_classification' = 'confidential')")
+spark.sql(f"ALTER TABLE {C}.gold.stockout_risk SET ROW FILTER {C}.gov.region_filter ON (region)")
+spark.sql(f"ALTER TABLE {C}.gold.stockout_risk SET TAGS ('domain' = 'supply_chain')")
+for tbl, col, comment in [
+    ("stockout_risk", "risk_score", "Probability demand over supplier lead time exceeds available stock"),
+    ("stockout_risk", "days_of_cover", "Available units / forecast daily demand (capped at 999)"),
+    ("stockout_risk", "suggested_order_qty", "Units to order: forecast over lead time + review period + safety stock - available, rounded to case pack"),
+    ("replenishment_alerts", "llm_explanation", "Foundation Model explanation and recommended action (ai_query)"),
+    ("replenishment_alerts", "revenue_at_risk", "Expected unmet demand over lead time x unit price, USD"),
+]:
+    spark.sql(f"ALTER TABLE {C}.gold.{tbl} ALTER COLUMN {col} COMMENT '{comment}'")
+spark.sql(f"COMMENT ON TABLE {C}.gold.stockout_risk IS 'Today''s stockout risk for every store-SKU (row-filtered by region)'")
+------------------
+
+
+[31m---------------------------------------------------------------------------[39m
+[31mAnalysisException[39m                         Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[3][39m[32m, line 14[39m
+[32m     10[39m RETURN is_account_group_member([33m'supply_chain_admins'[39m) OR is_member([33m'supply_chain_admins'[39m)
+[32m     11[39m     OR is_account_group_member(concat([33m'regional_managers_'[39m, lower(region)))
+[32m     12[39m     OR is_member(concat('regional_managers_', lower(region)))""")
+[32m     13[39m spark.sql(f"ALTER TABLE {C}.gold.store_directory ALTER COLUMN store_manager_email SET MASK {C}.gov.mask_email")
+[32m---> [39m[32m14[39m spark.sql(f"ALTER TABLE {C}.gold.store_directory ALTER COLUMN store_manager_email SET TAGS ('pii' = 'email')")
+[32m     15[39m spark.sql(f"ALTER TABLE {C}.gold.store_directory SET TAGS ('domain' = 'supply_chain', 'data_classification' = 'confidential')")
+[32m     16[39m spark.sql(f"ALTER TABLE {C}.gold.stockout_risk SET ROW FILTER {C}.gov.region_filter ON (region)")
+[32m     17[39m spark.sql(f"ALTER TABLE {C}.gold.stockout_risk SET TAGS ('domain' = 'supply_chain')")
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/session.py:879[39m, in [36mSparkSession.sql[39m[34m(self, sqlQuery, args, **kwargs)[39m
+[32m    876[39m         _views.append(SubqueryAlias(df._plan, name))
+[32m    878[39m cmd = SQL(sqlQuery, _args, _named_args, _views)
+[32m--> [39m[32m879[39m data, properties, ei = [30;43mself[39;49m[30;43m.[39;49m[30;43mclient[39;49m[30;43m.[39;49m[30;43mexecute_command[39;49m[30;43m([39;49m[30;43mcmd[39;49m[30;43m.[39;49m[30;43mcommand[39;49m[30;43m([39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43m_client[39;49m[30;43m)[39;49m[30;43m)[39;49m
+[32m    880[39m [38;5;28;01mif[39;00m [33m"[39m[33msql_command_result[39m[33m"[39m [38;5;129;01min[39;00m properties:
+[32m    881[39m     df = DataFrame(CachedRelation(properties[[33m"[39m[33msql_command_result[39m[33m"[39m]), [38;5;28mself[39m)
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:1611[39m, in [36mSparkConnectClient.execute_command[39m[34m(self, command, observations, extra_request_metadata)[39m
+[32m   1609[39m     req.user_context.user_id = [38;5;28mself[39m._user_id
+[32m   1610[39m [38;5;28mself[39m._set_command_in_plan(req.plan, command)
+[32m-> [39m[32m1611[39m data, _, metrics, observed_metrics, properties = [30;43mself[39;49m[30;43m.[39;49m[30;43m_execute_and_fetch[39;49m[30;43m([39;49m
+[32m   1612[39m [30;43m    [39;49m[30;43mreq[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mobservations[39;49m[30;43m [39;49m[30;43;01mor[39;49;00m[30;43m [39;49m[30;43m{[39;49m[30;43m}[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mextra_request_metadata[39;49m
+[32m   1613[39m [30;43m[39;49m[30;43m)[39;49m
+[32m   1614[39m [38;5;66;03m# Create a query execution object.[39;00m
+[32m   1615[39m ei = ExecutionInfo(metrics, observed_metrics)
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:2139[39m, in [36mSparkConnectClient._execute_and_fetch[39m[34m(self, req, observations, extra_request_metadata, self_destruct)[39m
+[32m   2136[39m properties: Dict[[38;5;28mstr[39m, Any] = {}
+[32m   2138[39m [38;5;28;01mwith[39;00m Progress(handlers=[38;5;28mself[39m._progress_handlers, operation_id=req.operation_id) [38;5;28;01mas[39;00m progress:
+[32m-> [39m[32m2139[39m [30;43m    [39;49m[30;43;01mfor[39;49;00m[30;43m [39;49m[30;43mresponse[39;49m[30;43m [39;49m[30;43;01min[39;49;00m[30;43m [39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43m_execute_and_fetch_as_iterator[39;49m[30;43m([39;49m
+[32m   2140[39m [30;43m        [39;49m[30;43mreq[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mobservations[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mextra_request_metadata[39;49m[30;43m [39;49m[30;43;01mor[39;49;00m[30;43m [39;49m[30;43m[[39;49m[30;43m][39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mprogress[39;49m[30;43m=[39;49m[30;43mprogress[39;49m
+[32m   2141[39m [30;43m    [39;49m[30;43m)[39;49m[30;43m:[39;49m
+[32m   2142[39m [30;43m        [39;49m[30;43;01mif[39;49;00m[30;43m [39;49m[30;43misinstance[39;49m[30;43m([39;49m[30;43mresponse[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mStructType[39;49m[30;43m)[39;49m[30;43m:[39;49m
+[32m   2143[39m [30;43m            [39;49m[30;43mschema[39;49m[30;43m [39;49m[30;43m=[39;49m[30;43m [39;49m[30;43mresponse[39;49m
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:2115[39m, in [36mSparkConnectClient._execute_and_fetch_as_iterator[39m[34m(self, req, observations, extra_request_metadata, progress)[39m
+[32m   2113[39m     [38;5;28;01mraise[39;00m kb
+[32m   2114[39m [38;5;28;01mexcept[39;00m [38;5;167;01mException[39;00m [38;5;28;01mas[39;00m error:
+[32m-> [39m[32m2115[39m     [30;43mself[39;49m[30;43m.[39;49m[30;43m_handle_error[39;49m[30;43m([39;49m[30;43merror[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:2433[39m, in [36mSparkConnectClient._handle_error[39m[34m(self, error)[39m
+[32m   2431[39m     [38;5;28mself[39m.thread_local.inside_error_handling = [38;5;28;01mTrue[39;00m
+[32m   2432[39m     [38;5;28;01mif[39;00m [38;5;28misinstance[39m(error, grpc.RpcError):
+[32m-> [39m[32m2433[39m         [30;43mself[39;49m[30;43m.[39;49m[30;43m_handle_rpc_error[39;49m[30;43m([39;49m[30;43merror[39;49m[30;43m)[39;49m
+[32m   2434[39m     [38;5;28;01mraise[39;00m error
+[32m   2435[39m [38;5;28;01mfinally[39;00m:
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:2511[39m, in [36mSparkConnectClient._handle_rpc_error[39m[34m(self, rpc_error)[39m
+[32m   2507[39m             logger.debug([33mf[39m[33m"[39m[33mReceived ErrorInfo: [39m[38;5;132;01m{[39;00minfo[38;5;132;01m}[39;00m[33m"[39m)
+[32m   2509[39m             [38;5;28mself[39m._handle_rpc_error_with_error_info(info, status.message, status_code)  [38;5;66;03m# EDGE[39;00m
+[32m-> [39m[32m2511[39m             [38;5;28;01mraise[39;00m convert_exception(
+[32m   2512[39m                 info,
+[32m   2513[39m                 status.message,
+[32m   2514[39m                 [38;5;28mself[39m._fetch_enriched_error(info),
+[32m   2515[39m                 [38;5;28mself[39m._display_server_stack_trace(),
+[32m   2516[39m                 status_code,
+[32m   2517[39m             ) [38;5;28;01mfrom[39;00m[38;5;250m [39m[38;5;28;01mNone[39;00m
+[32m   2519[39m     [38;5;28;01mraise[39;00m SparkConnectGrpcException(
+[32m   2520[39m         message=status.message,
+[32m   2521[39m         sql_state=ErrorCode.CLIENT_UNEXPECTED_MISSING_SQL_STATE,  [38;5;66;03m# EDGE[39;00m
+[32m   2522[39m         grpc_status_code=status_code,
+[32m   2523[39m     ) [38;5;28;01mfrom[39;00m[38;5;250m [39m[38;5;28;01mNone[39;00m
+[32m   2524[39m [38;5;28;01melse[39;00m:
+
+[31mAnalysisException[39m: [RequestId=d2218733-74b1-40a4-801f-0fda68231349 ErrorClass=INVALID_PARAMETER_VALUE.UC_TAG_POLICY_VALUE_NOT_ALLOWED] Tag value email is not an allowed value for tag policy key pii. Allowed values: [ssn, address].
+
+JVM stacktrace:
+com.databricks.sql.managedcatalog.UnityCatalogServiceException
+	at com.databricks.sql.managedcatalog.client.ErrorDetailsHandlerImpl.wrapServiceException(ErrorDetailsHandler.scala:165)
+	at com.databricks.sql.managedcatalog.client.ErrorDetailsHandlerImpl.wrapServiceException$(ErrorDetailsHandler.scala:88)
+	at com.databricks.managedcatalog.ManagedCatalogClientImpl.wrapServiceException(ManagedCatalogClientImpl.scala:44)
+	at com.databricks.sql.managedcatalog.client.ManagedCatalogClientImpl.recordAndWrapExceptionBase(ManagedCatalogClientImpl.scala:9171)
+	at com.databricks.sql.managedcatalog.client.ManagedCatalogClientImpl.recordAndWrapException(ManagedCatalogClientImpl.scala:9121)
+	at com.databricks.sql.managedcatalog.client.ManagedCatalogClientImpl.setColumnKVTags(ManagedCatalogClientImpl.scala:9766)
+	at com.databricks.sql.managedcatalog.ManagedCatalogCommon.setColumnKVTags(ManagedCatalogCommon.scala:5597)
+	at com.databricks.sql.managedcatalog.ProfiledManagedCatalog.$anonfun$setColumnKVTags$1(ProfiledManagedCatalog.scala:1829)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at org.apache.spark.sql.catalyst.MetricKeyUtils$.measure(MetricKey.scala:3631)
+	at com.databricks.sql.managedcatalog.ProfiledManagedCatalog.$anonfun$profile$1(ProfiledManagedCatalog.scala:80)
+	at com.databricks.spark.util.FrameProfiler$.record(FrameProfiler.scala:115)
+	at com.databricks.sql.managedcatalog.ProfiledManagedCatalog.profile(ProfiledManagedCatalog.scala:79)
+	at com.databricks.sql.managedcatalog.ProfiledManagedCatalog.setColumnKVTags(ProfiledManagedCatalog.scala:1829)
+	at com.databricks.sql.managedcatalog.ManagedCatalogSessionCatalog.setColumnKVTags(ManagedCatalogSessionCatalog.scala:5072)
+	at com.databricks.sql.managedcatalog.command.SetColumnKVTagsCommand.run(TaggingCommand.scala:114)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.$anonfun$sideEffectResult$3(commands.scala:107)
+	at com.databricks.sql.planevolution.PlanEvolutionManifestCapturing$.owningCapture(PlanEvolutionManifestCapturing.scala:177)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.runOwningCapture(commands.scala:149)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.$anonfun$sideEffectResult$2(commands.scala:107)
+	at org.apache.spark.sql.execution.SparkPlan.runCommandInAetherOrSpark(SparkPlan.scala:239)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.$anonfun$sideEffectResult$1(commands.scala:106)
+	at com.databricks.spark.util.FrameProfiler$.record(FrameProfiler.scala:115)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.sideEffectResult$lzycompute(commands.scala:103)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.sideEffectResult(commands.scala:102)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.executeCollect(commands.scala:118)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$10(QueryExecution.scala:3351)
+	at com.databricks.util.LexicalThreadLocal$Handle.runWith(LexicalThreadLocal.scala:63)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$9(QueryExecution.scala:3341)
+	at com.databricks.util.LexicalThreadLocal$Handle.runWith(LexicalThreadLocal.scala:63)
+	at org.apache.spark.sql.execution.QueryExecution$.executeWithCaches$1(QueryExecution.scala:3341)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$8(QueryExecution.scala:3347)
+	at org.apache.spark.sql.catalyst.QueryPlanningTracker$.withTracker(QueryPlanningTracker.scala:329)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$7(QueryExecution.scala:3334)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$29(SQLExecution.scala:1708)
+	at com.databricks.sql.util.MemoryTrackerHelper.withMemoryTracking(MemoryTrackerHelper.scala:111)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$26(SQLExecution.scala:1624)
+	at com.databricks.unity.UCSManager$.withTemporaryScope(UCSManager.scala:168)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$25(SQLExecution.scala:1497)
+	at org.apache.spark.sql.execution.SQLExecution$.withSessionTagsApplied(SQLExecution.scala:2501)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$24(SQLExecution.scala:1486)
+	at org.apache.spark.JobArtifactSet$.withActiveJobArtifactState(JobArtifactSet.scala:97)
+	at org.apache.spark.sql.artifact.ArtifactManager.$anonfun$withResources$1(ArtifactManager.scala:169)
+	at org.apache.spark.sql.artifact.ArtifactManager.withClassLoaderIfNeeded(ArtifactManager.scala:163)
+	at org.apache.spark.sql.artifact.ArtifactManager.withResources(ArtifactManager.scala:168)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$23(SQLExecution.scala:1486)
+	at org.apache.spark.sql.execution.SQLExecution$.withSQLConfPropagated(SQLExecution.scala:2536)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$3(SQLExecution.scala:1485)
+	at org.apache.spark.sql.execution.SQLExecution$.withEventV2ActionScope(SQLExecution.scala:1176)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$1(SQLExecution.scala:1225)
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:880)
+	at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId0(SQLExecution.scala:1213)
+	at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId(SQLExecution.scala:2454)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$6(QueryExecution.scala:3334)
+	at org.apache.spark.sql.execution.QueryExecution$.withInternalError(QueryExecution.scala:3190)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$5(QueryExecution.scala:3330)
+	at org.apache.spark.sql.execution.QueryExecution.withMVTagsIfNecessary(QueryExecution.scala:1449)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$4(QueryExecution.scala:3322)
+	at scala.Option.map(Option.scala:242)
+	at org.apache.spark.sql.execution.QueryExecution$.executeWithMVTags$1(QueryExecution.scala:3322)
+	at org.apache.spark.sql.execution.QueryExecution$.runCommand(QueryExecution.scala:3328)
+	at org.apache.spark.sql.execution.QueryExecution.org$apache$spark$sql$execution$QueryExecution$$eagerlyExecute$1(QueryExecution.scala:1494)
+	at org.apache.spark.sql.execution.QueryExecution$$anonfun$$nestedInanonfun$eagerlyExecuteCommands$1$1.applyOrElse(QueryExecution.scala:1511)
+	at org.apache.spark.sql.execution.QueryExecution$$anonfun$$nestedInanonfun$eagerlyExecuteCommands$1$1.applyOrElse(QueryExecution.scala:1503)
+	at org.apache.spark.sql.catalyst.trees.TreeNode.applyRule(TreeNode.scala:657)
+	at org.apache.spark.sql.catalyst.trees.TreeNode.transformDownWithPruningCore(TreeNode.scala:710)
+	at org.apache.spark.sql.catalyst.trees.TreeNode.transformDownWithPruning(TreeNode.scala:694)
+	at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.org$apache$spark$sql$catalyst$plans$logical$AnalysisHelper$$super$transformDownWithPruning(LogicalPlan.scala:50)
+	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning(AnalysisHelper.scala:368)
+	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning$(AnalysisHelper.scala:364)
+	at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:50)
+	at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:50)
+	at org.apache.spark.sql.catalyst.trees.TreeNode.transformDown(TreeNode.scala:647)
+	at org.apache.spark.sql.execution.QueryExecution.$anonfun$eagerlyExecuteCommands$1(QueryExecution.scala:1503)
+	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper$.allowInvokingTransformsInAnalyzer(AnalysisHelper.scala:441)
+	at org.apache.spark.sql.execution.QueryExecution.eagerlyExecuteCommands(QueryExecution.scala:1503)
+	at org.apache.spark.sql.execution.QueryExecution.$anonfun$lazyCommandExecuted$1(QueryExecution.scala:1403)
+	at scala.util.Try$.apply(Try.scala:217)
+	at org.apache.spark.util.Utils$.doTryWithCallerStacktrace(Utils.scala:1808)
+	at org.apache.spark.util.Utils$.getTryWithCallerStacktrace(Utils.scala:1858)
+	at org.apache.spark.util.LazyTry.get(LazyTry.scala:78)
+	at org.apache.spark.sql.execution.QueryExecution.$anonfun$commandExecuted$1(QueryExecution.scala:1409)
+	at org.apache.spark.sql.execution.QueryExecution.withAbortTransactionOnFailure(QueryExecution.scala:2627)
+	at org.apache.spark.sql.execution.QueryExecution.commandExecuted(QueryExecution.scala:1409)
+	at org.apache.spark.sql.classic.Dataset.<init>(Dataset.scala:441)
+	at org.apache.spark.sql.classic.Dataset$.$anonfun$ofRows$3(Dataset.scala:174)
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:880)
+	at org.apache.spark.sql.classic.SparkSession.$anonfun$withActiveAndFrameProfiler$1(SparkSession.scala:1366)
+	at com.databricks.spark.util.FrameProfiler$.record(FrameProfiler.scala:115)
+	at org.apache.spark.sql.classic.SparkSession.withActiveAndFrameProfiler(SparkSession.scala:1366)
+	at org.apache.spark.sql.classic.Dataset$.ofRows(Dataset.scala:165)
+	at org.apache.spark.sql.classic.SparkSession.$anonfun$sql$6(SparkSession.scala:1037)
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:880)
+	at org.apache.spark.sql.classic.SparkSession.sql(SparkSession.scala:1002)
+	at org.apache.spark.sql.connect.planner.SparkConnectPlanner.executeSQL(SparkConnectPlanner.scala:4860)
+	at org.apache.spark.sql.connect.planner.SparkConnectPlanner.$anonfun$handleSqlCommand$4(SparkConnectPlanner.scala:4600)
+	at org.apache.spark.sql.connect.execution.SparkConnectPlanningRetry$.compile(SparkConnectPlanningRetry.scala:92)
+	at org.apache.spark.sql.connect.execution.SparkConnectPlanningRetry$.compileDataFrame(SparkConnectPlanningRetry.scala:143)
+	at org.apache.spark.sql.connect.planner.SparkConnectPlanner.handleSqlCommand(SparkConnectPlanner.scala:4600)
+	at org.apache.spark.sql.connect.planner.SparkConnectPlanner.process(SparkConnectPlanner.scala:4140)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$handleCommand$1(ExecuteThreadRunner.scala:574)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at org.apache.spark.sql.execution.SQLExecution$.withPreExecutionPhaseWatch(SQLExecution.scala:2326)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.withPreExecutionPhaseWatch(ExecuteThreadRunner.scala:553)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.handleCommand(ExecuteThreadRunner.scala:574)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$executeInternal$15(ExecuteThreadRunner.scala:442)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at com.databricks.util.LexicalThreadLocal$Handle.runWith(LexicalThreadLocal.scala:63)
+	at org.apache.spark.sql.connect.execution.SparkConnectUdfRejectionScope$.withExecutionSideEffectScope(SparkConnectUdfRejectionScope.scala:31)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$executeInternal$1(ExecuteThreadRunner.scala:441)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$executeInternal$1$adapted(ExecuteThreadRunner.scala:348)
+	at org.apache.spark.sql.connect.service.SessionHolder.$anonfun$withSession$2(SessionHolder.scala:1001)
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:880)
+	at org.apache.spark.sql.connect.service.SessionHolder.$anonfun$withSession$1(SessionHolder.scala:1001)
+	at org.apache.spark.JobArtifactSet$.withActiveJobArtifactState(JobArtifactSet.scala:97)
+	at org.apache.spark.sql.artifact.ArtifactManager.$anonfun$withResources$1(ArtifactManager.scala:169)
+	at org.apache.spark.sql.artifact.ArtifactManager.withClassLoaderIfNeeded(ArtifactManager.scala:163)
+	at org.apache.spark.sql.artifact.ArtifactManager.withResources(ArtifactManager.scala:168)
+	at org.apache.spark.sql.connect.service.SessionHolder.withSession(SessionHolder.scala:1000)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.executeInternal(ExecuteThreadRunner.scala:348)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$execute$1(ExecuteThreadRunner.scala:204)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at com.databricks.spark.connect.service.UtilizationMetrics.recordActiveQueries(UtilizationMetrics.scala:102)
+	at com.databricks.spark.connect.service.UtilizationMetrics.recordActiveQueries$(UtilizationMetrics.scala:99)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.recordActiveQueries(ExecuteThreadRunner.scala:63)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.org$apache$spark$sql$connect$execution$ExecuteThreadRunner$$execute(ExecuteThreadRunner.scala:196)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner$ExecutionThread.$anonfun$run$3(ExecuteThreadRunner.scala:647)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at com.databricks.spark.util.DBRTracing$.withSpanFromParent(DBRTracing.scala:70)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner$ExecutionThread.$anonfun$run$2(ExecuteThreadRunner.scala:647)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at com.databricks.unity.UCSEphemeralState$Handle.runWith(UCSEphemeralState.scala:51)
+	at com.databricks.unity.HandleImpl.runWith(UCSHandle.scala:138)
+	at com.databricks.unity.HandleImpl.$anonfun$runWithAndClose$1(UCSHandle.scala:147)
+	at scala.util.Using$.resource(Using.scala:296)
+	at com.databricks.unity.HandleImpl.runWithAndClose(UCSHandle.scala:146)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner$ExecutionThread.run(ExecuteThreadRunner.scala:646)
+
+=== 2026-11-29T23:26:50Z executing notebooks/03_governance.ipynb
+[NbConvertApp] Converting notebook notebooks/03_governance.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+Traceback (most recent call last):
+  File "/Users/<user>/retail-stockout-prevention/.venv/bin/jupyter-nbconvert", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/jupyter_core/application.py", line 284, in launch_instance
+    super().launch_instance(argv=argv, **kwargs)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/traitlets/config/application.py", line 1080, in launch_instance
+    app.start()
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 420, in start
+    self.convert_notebooks()
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 597, in convert_notebooks
+    self.convert_single_notebook(notebook_filename)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 563, in convert_single_notebook
+    output, resources = self.export_single_notebook(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 487, in export_single_notebook
+    output, resources = self.exporter.from_filename(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 201, in from_filename
+    return self.from_file(f, resources=resources, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 220, in from_file
+    return self.from_notebook_node(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/notebook.py", line 36, in from_notebook_node
+    nb_copy, resources = super().from_notebook_node(nb, resources, **kw)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 154, in from_notebook_node
+    nb_copy, resources = self._preprocess(nb_copy, resources)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 353, in _preprocess
+    nbc, resc = preprocessor(nbc, resc)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/base.py", line 48, in __call__
+    return self.preprocess(nb, resources)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 103, in preprocess
+    self.preprocess_cell(cell, resources, index)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 124, in preprocess_cell
+    cell = self.execute_cell(cell, index, store_history=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/jupyter_core/utils/__init__.py", line 165, in wrapped
+    return loop.run_until_complete(inner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbclient/client.py", line 1062, in async_execute_cell
+    await self._check_raise_for_error(cell, cell_index, exec_reply)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
+    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
+nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
+------------------
+import time
+from databricks.sdk import WorkspaceClient
+from databricks.sdk.service import iam
+C = CATALOG
+w = WorkspaceClient()
+me = w.current_user.me()
+REGIONS = ["northeast", "southeast", "midwest", "west"]
+GROUPS = ["supply_chain_admins", "freshmart_analysts"] + [f"regional_managers_{r}" for r in REGIONS]
+
+def ensure_group(name):
+    found = list(w.groups.list(filter=f'displayName eq "{name}"'))
+    return found[0] if found else w.groups.create(display_name=name)
+
+groups = {g: ensure_group(g) for g in GROUPS}
+
+def set_member(group, present):
+    op = (iam.Patch(op=iam.PatchOp.ADD, path="members", value=[{"value": me.id}]) if present
+          else iam.Patch(op=iam.PatchOp.REMOVE, path=f'members[value eq "{me.id}"]'))
+    try:
+        w.groups.patch(groups[group].id, operations=[op],
+                       schemas=[iam.PatchSchema.URN_IETF_PARAMS_SCIM_API_MESSAGES_2_0_PATCH_OP])
+    except Exception as e:
+        raise RuntimeError(f"membership change {group} present={present} failed: {e}") from e
+
+def wait_for(sql, predicate, label, timeout=900):
+    t0 = time.time()
+    while True:
+        rows = spark.sql(sql).collect()
+        if predicate(rows) or time.time() - t0 > timeout:
+            print(f"{label} after {time.time()-t0:.0f}s:")
+            for r in rows:
+                print("  ", r.asDict())
+            return rows
+        time.sleep(30)
+
+print({g: groups[g].id for g in GROUPS})
+------------------
+
+
+[31m---------------------------------------------------------------------------[39m
+[31mResourceConflict[39m                          Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[2][39m[32m, line 14[39m
+[32m     10[39m [38;5;28;01mdef[39;00m ensure_group(name):
+[32m     11[39m     found = list(w.groups.list(filter=f'displayName eq "{name}"'))
+[32m     12[39m     [38;5;28;01mreturn[39;00m found[[32m0[39m] [38;5;28;01mif[39;00m found [38;5;28;01melse[39;00m w.groups.create(display_name=name)
+[32m     13[39m 
+[32m---> [39m[32m14[39m groups = {g: ensure_group(g) [38;5;28;01mfor[39;00m g [38;5;28;01min[39;00m GROUPS}
+[32m     15[39m 
+[32m     16[39m [38;5;28;01mdef[39;00m set_member(group, present):
+[32m     17[39m     op = (iam.Patch(op=iam.PatchOp.ADD, path="members", value=[{"value": me.id}]) if present
+
+[36mCell[39m[36m [39m[32mIn[2][39m[32m, line 12[39m, in [36mensure_group[39m[34m(name)[39m
+[32m     10[39m [38;5;28;01mdef[39;00m ensure_group(name):
+[32m     11[39m     found = list(w.groups.list(filter=f'displayName eq "{name}"'))
+[32m---> [39m[32m12[39m     [38;5;28;01mreturn[39;00m found[[32m0[39m] [38;5;28;01mif[39;00m found [38;5;28;01melse[39;00m w.groups.create(display_name=name)
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/service/iam.py:5870[39m, in [36mGroupsAPI.create[39m[34m(self, display_name, entitlements, external_id, groups, id, members, meta, roles, schemas)[39m
+[32m   5867[39m [38;5;28;01mif[39;00m cfg.workspace_id:
+[32m   5868[39m     headers[[33m"[39m[33mX-Databricks-Workspace-Id[39m[33m"[39m] = cfg.workspace_id
+[32m-> [39m[32m5870[39m res = [30;43mself[39;49m[30;43m.[39;49m[30;43m_api[39;49m[30;43m.[39;49m[30;43mdo[39;49m[30;43m([39;49m[30;43m"[39;49m[30;43mPOST[39;49m[30;43m"[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m"[39;49m[30;43m/api/2.0/preview/scim/v2/Groups[39;49m[30;43m"[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mbody[39;49m[30;43m=[39;49m[30;43mbody[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mheaders[39;49m[30;43m=[39;49m[30;43mheaders[39;49m[30;43m)[39;49m
+[32m   5871[39m [38;5;28;01mreturn[39;00m Group.from_dict(res)
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/core.py:96[39m, in [36mApiClient.do[39m[34m(self, method, path, url, query, headers, body, raw, files, data, auth, response_headers)[39m
+[32m     92[39m [38;5;66;03m# Merge custom headers with request-specific headers[39;00m
+[32m     93[39m [38;5;66;03m# Request-specific headers take precedence[39;00m
+[32m     94[39m merged_headers = {**[38;5;28mself[39m._cfg._custom_headers, **(headers [38;5;129;01mor[39;00m {})}
+[32m---> [39m[32m96[39m [38;5;28;01mreturn[39;00m [30;43mself[39;49m[30;43m.[39;49m[30;43m_api_client[39;49m[30;43m.[39;49m[30;43mdo[39;49m[30;43m([39;49m
+[32m     97[39m [30;43m    [39;49m[30;43mmethod[39;49m[30;43m=[39;49m[30;43mmethod[39;49m[30;43m,[39;49m
+[32m     98[39m [30;43m    [39;49m[30;43murl[39;49m[30;43m=[39;49m[30;43murl[39;49m[30;43m,[39;49m
+[32m     99[39m [30;43m    [39;49m[30;43mquery[39;49m[30;43m=[39;49m[30;43mquery[39;49m[30;43m,[39;49m
+[32m    100[39m [30;43m    [39;49m[30;43mheaders[39;49m[30;43m=[39;49m[30;43mmerged_headers[39;49m[30;43m,[39;49m
+[32m    101[39m [30;43m    [39;49m[30;43mbody[39;49m[30;43m=[39;49m[30;43mbody[39;49m[30;43m,[39;49m
+[32m    102[39m [30;43m    [39;49m[30;43mraw[39;49m[30;43m=[39;49m[30;43mraw[39;49m[30;43m,[39;49m
+[32m    103[39m [30;43m    [39;49m[30;43mfiles[39;49m[30;43m=[39;49m[30;43mfiles[39;49m[30;43m,[39;49m
+[32m    104[39m [30;43m    [39;49m[30;43mdata[39;49m[30;43m=[39;49m[30;43mdata[39;49m[30;43m,[39;49m
+[32m    105[39m [30;43m    [39;49m[30;43mauth[39;49m[30;43m=[39;49m[30;43mauth[39;49m[30;43m,[39;49m
+[32m    106[39m [30;43m    [39;49m[30;43mresponse_headers[39;49m[30;43m=[39;49m[30;43mresponse_headers[39;49m[30;43m,[39;49m
+[32m    107[39m [30;43m[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/_base_client.py:230[39m, in [36m_BaseClient.do[39m[34m(self, method, url, query, headers, body, raw, files, data, auth, response_headers)[39m
+[32m    227[39m     logger.debug([33mf[39m[33m"[39m[33mRetry disabled for non-seekable stream: type=[39m[38;5;132;01m{[39;00m[38;5;28mtype[39m(data)[38;5;132;01m}[39;00m[33m"[39m)
+[32m    228[39m     call = [38;5;28mself[39m._perform
+[32m--> [39m[32m230[39m response = [30;43mcall[39;49m[30;43m([39;49m
+[32m    231[39m [30;43m    [39;49m[30;43mmethod[39;49m[30;43m,[39;49m
+[32m    232[39m [30;43m    [39;49m[30;43murl[39;49m[30;43m,[39;49m
+[32m    233[39m [30;43m    [39;49m[30;43mquery[39;49m[30;43m=[39;49m[30;43mquery[39;49m[30;43m,[39;49m
+[32m    234[39m [30;43m    [39;49m[30;43mheaders[39;49m[30;43m=[39;49m[30;43mheaders[39;49m[30;43m,[39;49m
+[32m    235[39m [30;43m    [39;49m[30;43mbody[39;49m[30;43m=[39;49m[30;43mbody[39;49m[30;43m,[39;49m
+[32m    236[39m [30;43m    [39;49m[30;43mraw[39;49m[30;43m=[39;49m[30;43mraw[39;49m[30;43m,[39;49m
+[32m    237[39m [30;43m    [39;49m[30;43mfiles[39;49m[30;43m=[39;49m[30;43mfiles[39;49m[30;43m,[39;49m
+[32m    238[39m [30;43m    [39;49m[30;43mdata[39;49m[30;43m=[39;49m[30;43mdata[39;49m[30;43m,[39;49m
+[32m    239[39m [30;43m    [39;49m[30;43mauth[39;49m[30;43m=[39;49m[30;43mauth[39;49m[30;43m,[39;49m
+[32m    240[39m [30;43m[39;49m[30;43m)[39;49m
+[32m    242[39m resp = [38;5;28mdict[39m()
+[32m    243[39m [38;5;28;01mfor[39;00m header [38;5;129;01min[39;00m response_headers [38;5;28;01mif[39;00m response_headers [38;5;28;01melse[39;00m []:
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/retries.py:59[39m, in [36mretried.<locals>.decorator.<locals>.wrapper[39m[34m(*args, **kwargs)[39m
+[32m     55[39m         retry_reason = [33mf[39m[33m"[39m[38;5;132;01m{[39;00m[38;5;28mtype[39m(err).[34m__name__[39m[38;5;132;01m}[39;00m[33m is allowed to retry[39m[33m"[39m
+[32m     57[39m [38;5;28;01mif[39;00m retry_reason [38;5;129;01mis[39;00m [38;5;28;01mNone[39;00m:
+[32m     58[39m     [38;5;66;03m# raise if exception is not retryable[39;00m
+[32m---> [39m[32m59[39m     [38;5;28;01mraise[39;00m err
+[32m     61[39m logger.debug([33mf[39m[33m"[39m[33mRetrying: [39m[38;5;132;01m{[39;00mretry_reason[38;5;132;01m}[39;00m[33m (sleeping ~[39m[38;5;132;01m{[39;00msleep[38;5;132;01m}[39;00m[33ms)[39m[33m"[39m)
+[32m     62[39m [38;5;28;01mif[39;00m before_retry:
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/retries.py:38[39m, in [36mretried.<locals>.decorator.<locals>.wrapper[39m[34m(*args, **kwargs)[39m
+[32m     36[39m [38;5;28;01mwhile[39;00m clock.time() < deadline [38;5;129;01mand[39;00m (max_attempts [38;5;129;01mis[39;00m [38;5;28;01mNone[39;00m [38;5;129;01mor[39;00m attempt <= max_attempts):
+[32m     37[39m     [38;5;28;01mtry[39;00m:
+[32m---> [39m[32m38[39m         [38;5;28;01mreturn[39;00m [30;43mfunc[39;49m[30;43m([39;49m[30;43m*[39;49m[30;43margs[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m*[39;49m[30;43m*[39;49m[30;43mkwargs[39;49m[30;43m)[39;49m
+[32m     39[39m     [38;5;28;01mexcept[39;00m [38;5;167;01mException[39;00m [38;5;28;01mas[39;00m err:
+[32m     40[39m         last_err = err
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/_base_client.py:341[39m, in [36m_BaseClient._perform[39m[34m(self, method, url, query, headers, body, raw, files, data, auth)[39m
+[32m    339[39m error = [38;5;28mself[39m._error_parser.get_api_error(response)
+[32m    340[39m [38;5;28;01mif[39;00m error [38;5;129;01mis[39;00m [38;5;129;01mnot[39;00m [38;5;28;01mNone[39;00m:
+[32m--> [39m[32m341[39m     [38;5;28;01mraise[39;00m error [38;5;28;01mfrom[39;00m[38;5;250m [39m[38;5;28;01mNone[39;00m
+[32m    343[39m [38;5;28;01mreturn[39;00m response
+
+[31mResourceConflict[39m: None Group with name regional_managers_midwest already exists.
+
+=== 2026-11-29T23:27:40Z executing notebooks/03_governance.ipynb
+[NbConvertApp] Converting notebook notebooks/03_governance.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+Traceback (most recent call last):
+  File "/Users/<user>/retail-stockout-prevention/.venv/bin/jupyter-nbconvert", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/jupyter_core/application.py", line 284, in launch_instance
+    super().launch_instance(argv=argv, **kwargs)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/traitlets/config/application.py", line 1080, in launch_instance
+    app.start()
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 420, in start
+    self.convert_notebooks()
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 597, in convert_notebooks
+    self.convert_single_notebook(notebook_filename)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 563, in convert_single_notebook
+    output, resources = self.export_single_notebook(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 487, in export_single_notebook
+    output, resources = self.exporter.from_filename(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 201, in from_filename
+    return self.from_file(f, resources=resources, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 220, in from_file
+    return self.from_notebook_node(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/notebook.py", line 36, in from_notebook_node
+    nb_copy, resources = super().from_notebook_node(nb, resources, **kw)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 154, in from_notebook_node
+    nb_copy, resources = self._preprocess(nb_copy, resources)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 353, in _preprocess
+    nbc, resc = preprocessor(nbc, resc)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/base.py", line 48, in __call__
+    return self.preprocess(nb, resources)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 103, in preprocess
+    self.preprocess_cell(cell, resources, index)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 124, in preprocess_cell
+    cell = self.execute_cell(cell, index, store_history=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/jupyter_core/utils/__init__.py", line 165, in wrapped
+    return loop.run_until_complete(inner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbclient/client.py", line 1062, in async_execute_cell
+    await self._check_raise_for_error(cell, cell_index, exec_reply)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
+    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
+nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
+------------------
+spark.sql(f"""CREATE OR REPLACE TABLE {C}.gold.store_directory
+COMMENT 'Governed store directory. store_manager_email is PII (masked for non-admins).'
+AS SELECT store_id, store_name, region, sq_ft, store_manager_email FROM {C}.silver.stores""")
+spark.sql(f"""CREATE OR REPLACE FUNCTION {C}.gov.mask_email(email STRING) RETURNS STRING
+COMMENT 'Shows full email only to supply_chain_admins'
+RETURN CASE WHEN is_account_group_member('supply_chain_admins') OR is_member('supply_chain_admins') THEN email
+            ELSE concat(substr(email, 1, 2), '***@', split(email, '@')[1]) END""")
+spark.sql(f"""CREATE OR REPLACE FUNCTION {C}.gov.region_filter(region STRING) RETURNS BOOLEAN
+COMMENT 'Admins see all regions; regional_managers_<region> see only their region'
+RETURN is_account_group_member('supply_chain_admins') OR is_member('supply_chain_admins')
+    OR is_account_group_member(concat('regional_managers_', lower(region)))
+    OR is_member(concat('regional_managers_', lower(region)))""")
+spark.sql(f"ALTER TABLE {C}.gold.store_directory ALTER COLUMN store_manager_email SET MASK {C}.gov.mask_email")
+spark.sql(f"ALTER TABLE {C}.gold.store_directory ALTER COLUMN store_manager_email SET TAGS ('pii_type' = 'email')")
+spark.sql(f"ALTER TABLE {C}.gold.store_directory SET TAGS ('domain' = 'supply_chain', 'data_classification' = 'confidential')")
+spark.sql(f"ALTER TABLE {C}.gold.stockout_risk SET ROW FILTER {C}.gov.region_filter ON (region)")
+spark.sql(f"ALTER TABLE {C}.gold.stockout_risk SET TAGS ('domain' = 'supply_chain')")
+for tbl, col, comment in [
+    ("stockout_risk", "risk_score", "Probability demand over supplier lead time exceeds available stock"),
+    ("stockout_risk", "days_of_cover", "Available units / forecast daily demand (capped at 999)"),
+    ("stockout_risk", "suggested_order_qty", "Units to order: forecast over lead time + review period + safety stock - available, rounded to case pack"),
+    ("replenishment_alerts", "llm_explanation", "Foundation Model explanation and recommended action (ai_query)"),
+    ("replenishment_alerts", "revenue_at_risk", "Expected unmet demand over lead time x unit price, USD"),
+]:
+    spark.sql(f"ALTER TABLE {C}.gold.{tbl} ALTER COLUMN {col} COMMENT '{comment}'")
+spark.sql(f"COMMENT ON TABLE {C}.gold.stockout_risk IS 'Today''s stockout risk for every store-SKU (row-filtered by region)'")
+------------------
+
+
+[31m---------------------------------------------------------------------------[39m
+[31mAnalysisException[39m                         Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[3][39m[32m, line 15[39m
+[32m     11[39m     OR is_account_group_member(concat([33m'regional_managers_'[39m, lower(region)))
+[32m     12[39m     OR is_member(concat('regional_managers_', lower(region)))""")
+[32m     13[39m spark.sql(f"ALTER TABLE {C}.gold.store_directory ALTER COLUMN store_manager_email SET MASK {C}.gov.mask_email")
+[32m     14[39m spark.sql(f"ALTER TABLE {C}.gold.store_directory ALTER COLUMN store_manager_email SET TAGS ('pii_type' = 'email')")
+[32m---> [39m[32m15[39m spark.sql(f"ALTER TABLE {C}.gold.store_directory SET TAGS ('domain' = 'supply_chain', 'data_classification' = 'confidential')")
+[32m     16[39m spark.sql(f"ALTER TABLE {C}.gold.stockout_risk SET ROW FILTER {C}.gov.region_filter ON (region)")
+[32m     17[39m spark.sql(f"ALTER TABLE {C}.gold.stockout_risk SET TAGS ('domain' = 'supply_chain')")
+[32m     18[39m for tbl, col, comment in [
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/session.py:879[39m, in [36mSparkSession.sql[39m[34m(self, sqlQuery, args, **kwargs)[39m
+[32m    876[39m         _views.append(SubqueryAlias(df._plan, name))
+[32m    878[39m cmd = SQL(sqlQuery, _args, _named_args, _views)
+[32m--> [39m[32m879[39m data, properties, ei = [30;43mself[39;49m[30;43m.[39;49m[30;43mclient[39;49m[30;43m.[39;49m[30;43mexecute_command[39;49m[30;43m([39;49m[30;43mcmd[39;49m[30;43m.[39;49m[30;43mcommand[39;49m[30;43m([39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43m_client[39;49m[30;43m)[39;49m[30;43m)[39;49m
+[32m    880[39m [38;5;28;01mif[39;00m [33m"[39m[33msql_command_result[39m[33m"[39m [38;5;129;01min[39;00m properties:
+[32m    881[39m     df = DataFrame(CachedRelation(properties[[33m"[39m[33msql_command_result[39m[33m"[39m]), [38;5;28mself[39m)
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:1611[39m, in [36mSparkConnectClient.execute_command[39m[34m(self, command, observations, extra_request_metadata)[39m
+[32m   1609[39m     req.user_context.user_id = [38;5;28mself[39m._user_id
+[32m   1610[39m [38;5;28mself[39m._set_command_in_plan(req.plan, command)
+[32m-> [39m[32m1611[39m data, _, metrics, observed_metrics, properties = [30;43mself[39;49m[30;43m.[39;49m[30;43m_execute_and_fetch[39;49m[30;43m([39;49m
+[32m   1612[39m [30;43m    [39;49m[30;43mreq[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mobservations[39;49m[30;43m [39;49m[30;43;01mor[39;49;00m[30;43m [39;49m[30;43m{[39;49m[30;43m}[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mextra_request_metadata[39;49m
+[32m   1613[39m [30;43m[39;49m[30;43m)[39;49m
+[32m   1614[39m [38;5;66;03m# Create a query execution object.[39;00m
+[32m   1615[39m ei = ExecutionInfo(metrics, observed_metrics)
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:2139[39m, in [36mSparkConnectClient._execute_and_fetch[39m[34m(self, req, observations, extra_request_metadata, self_destruct)[39m
+[32m   2136[39m properties: Dict[[38;5;28mstr[39m, Any] = {}
+[32m   2138[39m [38;5;28;01mwith[39;00m Progress(handlers=[38;5;28mself[39m._progress_handlers, operation_id=req.operation_id) [38;5;28;01mas[39;00m progress:
+[32m-> [39m[32m2139[39m [30;43m    [39;49m[30;43;01mfor[39;49;00m[30;43m [39;49m[30;43mresponse[39;49m[30;43m [39;49m[30;43;01min[39;49;00m[30;43m [39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43m_execute_and_fetch_as_iterator[39;49m[30;43m([39;49m
+[32m   2140[39m [30;43m        [39;49m[30;43mreq[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mobservations[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mextra_request_metadata[39;49m[30;43m [39;49m[30;43;01mor[39;49;00m[30;43m [39;49m[30;43m[[39;49m[30;43m][39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mprogress[39;49m[30;43m=[39;49m[30;43mprogress[39;49m
+[32m   2141[39m [30;43m    [39;49m[30;43m)[39;49m[30;43m:[39;49m
+[32m   2142[39m [30;43m        [39;49m[30;43;01mif[39;49;00m[30;43m [39;49m[30;43misinstance[39;49m[30;43m([39;49m[30;43mresponse[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mStructType[39;49m[30;43m)[39;49m[30;43m:[39;49m
+[32m   2143[39m [30;43m            [39;49m[30;43mschema[39;49m[30;43m [39;49m[30;43m=[39;49m[30;43m [39;49m[30;43mresponse[39;49m
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:2115[39m, in [36mSparkConnectClient._execute_and_fetch_as_iterator[39m[34m(self, req, observations, extra_request_metadata, progress)[39m
+[32m   2113[39m     [38;5;28;01mraise[39;00m kb
+[32m   2114[39m [38;5;28;01mexcept[39;00m [38;5;167;01mException[39;00m [38;5;28;01mas[39;00m error:
+[32m-> [39m[32m2115[39m     [30;43mself[39;49m[30;43m.[39;49m[30;43m_handle_error[39;49m[30;43m([39;49m[30;43merror[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:2433[39m, in [36mSparkConnectClient._handle_error[39m[34m(self, error)[39m
+[32m   2431[39m     [38;5;28mself[39m.thread_local.inside_error_handling = [38;5;28;01mTrue[39;00m
+[32m   2432[39m     [38;5;28;01mif[39;00m [38;5;28misinstance[39m(error, grpc.RpcError):
+[32m-> [39m[32m2433[39m         [30;43mself[39;49m[30;43m.[39;49m[30;43m_handle_rpc_error[39;49m[30;43m([39;49m[30;43merror[39;49m[30;43m)[39;49m
+[32m   2434[39m     [38;5;28;01mraise[39;00m error
+[32m   2435[39m [38;5;28;01mfinally[39;00m:
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:2511[39m, in [36mSparkConnectClient._handle_rpc_error[39m[34m(self, rpc_error)[39m
+[32m   2507[39m             logger.debug([33mf[39m[33m"[39m[33mReceived ErrorInfo: [39m[38;5;132;01m{[39;00minfo[38;5;132;01m}[39;00m[33m"[39m)
+[32m   2509[39m             [38;5;28mself[39m._handle_rpc_error_with_error_info(info, status.message, status_code)  [38;5;66;03m# EDGE[39;00m
+[32m-> [39m[32m2511[39m             [38;5;28;01mraise[39;00m convert_exception(
+[32m   2512[39m                 info,
+[32m   2513[39m                 status.message,
+[32m   2514[39m                 [38;5;28mself[39m._fetch_enriched_error(info),
+[32m   2515[39m                 [38;5;28mself[39m._display_server_stack_trace(),
+[32m   2516[39m                 status_code,
+[32m   2517[39m             ) [38;5;28;01mfrom[39;00m[38;5;250m [39m[38;5;28;01mNone[39;00m
+[32m   2519[39m     [38;5;28;01mraise[39;00m SparkConnectGrpcException(
+[32m   2520[39m         message=status.message,
+[32m   2521[39m         sql_state=ErrorCode.CLIENT_UNEXPECTED_MISSING_SQL_STATE,  [38;5;66;03m# EDGE[39;00m
+[32m   2522[39m         grpc_status_code=status_code,
+[32m   2523[39m     ) [38;5;28;01mfrom[39;00m[38;5;250m [39m[38;5;28;01mNone[39;00m
+[32m   2524[39m [38;5;28;01melse[39;00m:
+
+[31mAnalysisException[39m: [RequestId=62fa7346-4ae7-46a4-b870-0e5e64b12c21 ErrorClass=INVALID_PARAMETER_VALUE.UC_TAG_POLICY_VALUE_NOT_ALLOWED] Tag value confidential is not an allowed value for tag policy key data_classification. Allowed values: [u-nnpi, cui, pii].
+
+JVM stacktrace:
+com.databricks.sql.managedcatalog.UnityCatalogServiceException
+	at com.databricks.sql.managedcatalog.client.ErrorDetailsHandlerImpl.wrapServiceException(ErrorDetailsHandler.scala:165)
+	at com.databricks.sql.managedcatalog.client.ErrorDetailsHandlerImpl.wrapServiceException$(ErrorDetailsHandler.scala:88)
+	at com.databricks.managedcatalog.ManagedCatalogClientImpl.wrapServiceException(ManagedCatalogClientImpl.scala:44)
+	at com.databricks.sql.managedcatalog.client.ManagedCatalogClientImpl.recordAndWrapExceptionBase(ManagedCatalogClientImpl.scala:9171)
+	at com.databricks.sql.managedcatalog.client.ManagedCatalogClientImpl.recordAndWrapException(ManagedCatalogClientImpl.scala:9121)
+	at com.databricks.sql.managedcatalog.client.ManagedCatalogClientImpl.setSecurableKVTags(ManagedCatalogClientImpl.scala:9624)
+	at com.databricks.sql.managedcatalog.ManagedCatalogCommon.setSecurableKVTags(ManagedCatalogCommon.scala:5589)
+	at com.databricks.sql.managedcatalog.ProfiledManagedCatalog.$anonfun$setSecurableKVTags$1(ProfiledManagedCatalog.scala:1821)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at org.apache.spark.sql.catalyst.MetricKeyUtils$.measure(MetricKey.scala:3631)
+	at com.databricks.sql.managedcatalog.ProfiledManagedCatalog.$anonfun$profile$1(ProfiledManagedCatalog.scala:80)
+	at com.databricks.spark.util.FrameProfiler$.record(FrameProfiler.scala:115)
+	at com.databricks.sql.managedcatalog.ProfiledManagedCatalog.profile(ProfiledManagedCatalog.scala:79)
+	at com.databricks.sql.managedcatalog.ProfiledManagedCatalog.setSecurableKVTags(ProfiledManagedCatalog.scala:1821)
+	at com.databricks.sql.managedcatalog.ManagedCatalogSessionCatalog.setSecurableKVTags(ManagedCatalogSessionCatalog.scala:5041)
+	at com.databricks.sql.managedcatalog.command.SetSecurableKVTagsCommand.run(TaggingCommand.scala:76)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.$anonfun$sideEffectResult$3(commands.scala:107)
+	at com.databricks.sql.planevolution.PlanEvolutionManifestCapturing$.owningCapture(PlanEvolutionManifestCapturing.scala:177)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.runOwningCapture(commands.scala:149)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.$anonfun$sideEffectResult$2(commands.scala:107)
+	at org.apache.spark.sql.execution.SparkPlan.runCommandInAetherOrSpark(SparkPlan.scala:239)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.$anonfun$sideEffectResult$1(commands.scala:106)
+	at com.databricks.spark.util.FrameProfiler$.record(FrameProfiler.scala:115)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.sideEffectResult$lzycompute(commands.scala:103)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.sideEffectResult(commands.scala:102)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.executeCollect(commands.scala:118)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$10(QueryExecution.scala:3351)
+	at com.databricks.util.LexicalThreadLocal$Handle.runWith(LexicalThreadLocal.scala:63)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$9(QueryExecution.scala:3341)
+	at com.databricks.util.LexicalThreadLocal$Handle.runWith(LexicalThreadLocal.scala:63)
+	at org.apache.spark.sql.execution.QueryExecution$.executeWithCaches$1(QueryExecution.scala:3341)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$8(QueryExecution.scala:3347)
+	at org.apache.spark.sql.catalyst.QueryPlanningTracker$.withTracker(QueryPlanningTracker.scala:329)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$7(QueryExecution.scala:3334)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$29(SQLExecution.scala:1708)
+	at com.databricks.sql.util.MemoryTrackerHelper.withMemoryTracking(MemoryTrackerHelper.scala:111)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$26(SQLExecution.scala:1624)
+	at com.databricks.unity.UCSManager$.withTemporaryScope(UCSManager.scala:168)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$25(SQLExecution.scala:1497)
+	at org.apache.spark.sql.execution.SQLExecution$.withSessionTagsApplied(SQLExecution.scala:2501)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$24(SQLExecution.scala:1486)
+	at org.apache.spark.JobArtifactSet$.withActiveJobArtifactState(JobArtifactSet.scala:97)
+	at org.apache.spark.sql.artifact.ArtifactManager.$anonfun$withResources$1(ArtifactManager.scala:169)
+	at org.apache.spark.sql.artifact.ArtifactManager.withClassLoaderIfNeeded(ArtifactManager.scala:163)
+	at org.apache.spark.sql.artifact.ArtifactManager.withResources(ArtifactManager.scala:168)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$23(SQLExecution.scala:1486)
+	at org.apache.spark.sql.execution.SQLExecution$.withSQLConfPropagated(SQLExecution.scala:2536)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$3(SQLExecution.scala:1485)
+	at org.apache.spark.sql.execution.SQLExecution$.withEventV2ActionScope(SQLExecution.scala:1176)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$1(SQLExecution.scala:1225)
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:880)
+	at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId0(SQLExecution.scala:1213)
+	at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId(SQLExecution.scala:2454)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$6(QueryExecution.scala:3334)
+	at org.apache.spark.sql.execution.QueryExecution$.withInternalError(QueryExecution.scala:3190)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$5(QueryExecution.scala:3330)
+	at org.apache.spark.sql.execution.QueryExecution.withMVTagsIfNecessary(QueryExecution.scala:1449)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$4(QueryExecution.scala:3322)
+	at scala.Option.map(Option.scala:242)
+	at org.apache.spark.sql.execution.QueryExecution$.executeWithMVTags$1(QueryExecution.scala:3322)
+	at org.apache.spark.sql.execution.QueryExecution$.runCommand(QueryExecution.scala:3328)
+	at org.apache.spark.sql.execution.QueryExecution.org$apache$spark$sql$execution$QueryExecution$$eagerlyExecute$1(QueryExecution.scala:1494)
+	at org.apache.spark.sql.execution.QueryExecution$$anonfun$$nestedInanonfun$eagerlyExecuteCommands$1$1.applyOrElse(QueryExecution.scala:1511)
+	at org.apache.spark.sql.execution.QueryExecution$$anonfun$$nestedInanonfun$eagerlyExecuteCommands$1$1.applyOrElse(QueryExecution.scala:1503)
+	at org.apache.spark.sql.catalyst.trees.TreeNode.applyRule(TreeNode.scala:657)
+	at org.apache.spark.sql.catalyst.trees.TreeNode.transformDownWithPruningCore(TreeNode.scala:710)
+	at org.apache.spark.sql.catalyst.trees.TreeNode.transformDownWithPruning(TreeNode.scala:694)
+	at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.org$apache$spark$sql$catalyst$plans$logical$AnalysisHelper$$super$transformDownWithPruning(LogicalPlan.scala:50)
+	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning(AnalysisHelper.scala:368)
+	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning$(AnalysisHelper.scala:364)
+	at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:50)
+	at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:50)
+	at org.apache.spark.sql.catalyst.trees.TreeNode.transformDown(TreeNode.scala:647)
+	at org.apache.spark.sql.execution.QueryExecution.$anonfun$eagerlyExecuteCommands$1(QueryExecution.scala:1503)
+	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper$.allowInvokingTransformsInAnalyzer(AnalysisHelper.scala:441)
+	at org.apache.spark.sql.execution.QueryExecution.eagerlyExecuteCommands(QueryExecution.scala:1503)
+	at org.apache.spark.sql.execution.QueryExecution.$anonfun$lazyCommandExecuted$1(QueryExecution.scala:1403)
+	at scala.util.Try$.apply(Try.scala:217)
+	at org.apache.spark.util.Utils$.doTryWithCallerStacktrace(Utils.scala:1808)
+	at org.apache.spark.util.Utils$.getTryWithCallerStacktrace(Utils.scala:1858)
+	at org.apache.spark.util.LazyTry.get(LazyTry.scala:78)
+	at org.apache.spark.sql.execution.QueryExecution.$anonfun$commandExecuted$1(QueryExecution.scala:1409)
+	at org.apache.spark.sql.execution.QueryExecution.withAbortTransactionOnFailure(QueryExecution.scala:2627)
+	at org.apache.spark.sql.execution.QueryExecution.commandExecuted(QueryExecution.scala:1409)
+	at org.apache.spark.sql.classic.Dataset.<init>(Dataset.scala:441)
+	at org.apache.spark.sql.classic.Dataset$.$anonfun$ofRows$3(Dataset.scala:174)
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:880)
+	at org.apache.spark.sql.classic.SparkSession.$anonfun$withActiveAndFrameProfiler$1(SparkSession.scala:1366)
+	at com.databricks.spark.util.FrameProfiler$.record(FrameProfiler.scala:115)
+	at org.apache.spark.sql.classic.SparkSession.withActiveAndFrameProfiler(SparkSession.scala:1366)
+	at org.apache.spark.sql.classic.Dataset$.ofRows(Dataset.scala:165)
+	at org.apache.spark.sql.classic.SparkSession.$anonfun$sql$6(SparkSession.scala:1037)
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:880)
+	at org.apache.spark.sql.classic.SparkSession.sql(SparkSession.scala:1002)
+	at org.apache.spark.sql.connect.planner.SparkConnectPlanner.executeSQL(SparkConnectPlanner.scala:4860)
+	at org.apache.spark.sql.connect.planner.SparkConnectPlanner.$anonfun$handleSqlCommand$4(SparkConnectPlanner.scala:4600)
+	at org.apache.spark.sql.connect.execution.SparkConnectPlanningRetry$.compile(SparkConnectPlanningRetry.scala:92)
+	at org.apache.spark.sql.connect.execution.SparkConnectPlanningRetry$.compileDataFrame(SparkConnectPlanningRetry.scala:143)
+	at org.apache.spark.sql.connect.planner.SparkConnectPlanner.handleSqlCommand(SparkConnectPlanner.scala:4600)
+	at org.apache.spark.sql.connect.planner.SparkConnectPlanner.process(SparkConnectPlanner.scala:4140)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$handleCommand$1(ExecuteThreadRunner.scala:574)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at org.apache.spark.sql.execution.SQLExecution$.withPreExecutionPhaseWatch(SQLExecution.scala:2326)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.withPreExecutionPhaseWatch(ExecuteThreadRunner.scala:553)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.handleCommand(ExecuteThreadRunner.scala:574)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$executeInternal$15(ExecuteThreadRunner.scala:442)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at com.databricks.util.LexicalThreadLocal$Handle.runWith(LexicalThreadLocal.scala:63)
+	at org.apache.spark.sql.connect.execution.SparkConnectUdfRejectionScope$.withExecutionSideEffectScope(SparkConnectUdfRejectionScope.scala:31)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$executeInternal$1(ExecuteThreadRunner.scala:441)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$executeInternal$1$adapted(ExecuteThreadRunner.scala:348)
+	at org.apache.spark.sql.connect.service.SessionHolder.$anonfun$withSession$2(SessionHolder.scala:1001)
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:880)
+	at org.apache.spark.sql.connect.service.SessionHolder.$anonfun$withSession$1(SessionHolder.scala:1001)
+	at org.apache.spark.JobArtifactSet$.withActiveJobArtifactState(JobArtifactSet.scala:97)
+	at org.apache.spark.sql.artifact.ArtifactManager.$anonfun$withResources$1(ArtifactManager.scala:169)
+	at org.apache.spark.sql.artifact.ArtifactManager.withClassLoaderIfNeeded(ArtifactManager.scala:163)
+	at org.apache.spark.sql.artifact.ArtifactManager.withResources(ArtifactManager.scala:168)
+	at org.apache.spark.sql.connect.service.SessionHolder.withSession(SessionHolder.scala:1000)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.executeInternal(ExecuteThreadRunner.scala:348)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$execute$1(ExecuteThreadRunner.scala:204)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at com.databricks.spark.connect.service.UtilizationMetrics.recordActiveQueries(UtilizationMetrics.scala:102)
+	at com.databricks.spark.connect.service.UtilizationMetrics.recordActiveQueries$(UtilizationMetrics.scala:99)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.recordActiveQueries(ExecuteThreadRunner.scala:63)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.org$apache$spark$sql$connect$execution$ExecuteThreadRunner$$execute(ExecuteThreadRunner.scala:196)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner$ExecutionThread.$anonfun$run$3(ExecuteThreadRunner.scala:647)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at com.databricks.logging.AttributionContext$.withValue(AttributionContext.scala:382)
+	at com.databricks.spark.util.DatabricksTracingHelper.$anonfun$withSpanFromParent$6(DatabricksSparkTracingHelper.scala:219)
+	at com.databricks.util.TracingSpanUtils$.withTracing(TracingSpanUtils.scala:100)
+	at com.databricks.spark.util.DatabricksTracingHelper.withSpanFromParent(DatabricksSparkTracingHelper.scala:217)
+	at com.databricks.spark.util.DBRTracing$.withSpanFromParent(DBRTracing.scala:68)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner$ExecutionThread.$anonfun$run$2(ExecuteThreadRunner.scala:647)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at com.databricks.unity.UCSEphemeralState$Handle.runWith(UCSEphemeralState.scala:51)
+	at com.databricks.unity.HandleImpl.runWith(UCSHandle.scala:138)
+	at com.databricks.unity.HandleImpl.$anonfun$runWithAndClose$1(UCSHandle.scala:147)
+	at scala.util.Using$.resource(Using.scala:296)
+	at com.databricks.unity.HandleImpl.runWithAndClose(UCSHandle.scala:146)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner$ExecutionThread.run(ExecuteThreadRunner.scala:646)
+
+=== 2026-11-29T23:28:34Z executing notebooks/03_governance.ipynb
+[NbConvertApp] Converting notebook notebooks/03_governance.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+Traceback (most recent call last):
+  File "/Users/<user>/retail-stockout-prevention/.venv/bin/jupyter-nbconvert", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/jupyter_core/application.py", line 284, in launch_instance
+    super().launch_instance(argv=argv, **kwargs)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/traitlets/config/application.py", line 1080, in launch_instance
+    app.start()
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 420, in start
+    self.convert_notebooks()
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 597, in convert_notebooks
+    self.convert_single_notebook(notebook_filename)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 563, in convert_single_notebook
+    output, resources = self.export_single_notebook(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 487, in export_single_notebook
+    output, resources = self.exporter.from_filename(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 201, in from_filename
+    return self.from_file(f, resources=resources, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 220, in from_file
+    return self.from_notebook_node(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/notebook.py", line 36, in from_notebook_node
+    nb_copy, resources = super().from_notebook_node(nb, resources, **kw)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 154, in from_notebook_node
+    nb_copy, resources = self._preprocess(nb_copy, resources)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 353, in _preprocess
+    nbc, resc = preprocessor(nbc, resc)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/base.py", line 48, in __call__
+    return self.preprocess(nb, resources)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 103, in preprocess
+    self.preprocess_cell(cell, resources, index)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 124, in preprocess_cell
+    cell = self.execute_cell(cell, index, store_history=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/jupyter_core/utils/__init__.py", line 165, in wrapped
+    return loop.run_until_complete(inner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbclient/client.py", line 1062, in async_execute_cell
+    await self._check_raise_for_error(cell, cell_index, exec_reply)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
+    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
+nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
+------------------
+for g in GROUPS:
+    set_member(g, False)
+EMAIL_SQL = f"SELECT store_id, region, store_manager_email FROM {C}.gold.store_directory ORDER BY store_id LIMIT 3"
+REGION_SQL = f"SELECT region, count(*) AS store_skus FROM {C}.gold.stockout_risk GROUP BY region ORDER BY region"
+wait_for(EMAIL_SQL, lambda rs: all("***" in r.store_manager_email for r in rs), "No groups — email masked")
+wait_for(REGION_SQL, lambda rs: len(rs) == 0, "No groups — stockout_risk rows visible")
+------------------
+
+
+[31m---------------------------------------------------------------------------[39m
+[31mBadRequest[39m                                Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[2][39m[32m, line 33[39m, in [36mset_member[39m[34m(group, present)[39m
+[32m     31[39m                        schemas=[iam.PatchSchema.URN_IETF_PARAMS_SCIM_API_MESSAGES_2_0_PATCH_OP])
+[32m     32[39m     [38;5;28;01mexcept[39;00m Exception [38;5;28;01mas[39;00m e:
+[32m---> [39m[32m33[39m         [38;5;28;01mraise[39;00m RuntimeError(f"membership change {group} present={present} failed: {e}") [38;5;28;01mfrom[39;00m e
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/service/iam.py:6007[39m, in [36mGroupsAPI.patch[39m[34m(self, id, operations, schemas)[39m
+[32m   6005[39m     headers[[33m"[39m[33mX-Databricks-Workspace-Id[39m[33m"[39m] = cfg.workspace_id
+[32m-> [39m[32m6007[39m [30;43mself[39;49m[30;43m.[39;49m[30;43m_api[39;49m[30;43m.[39;49m[30;43mdo[39;49m[30;43m([39;49m[30;43m"[39;49m[30;43mPATCH[39;49m[30;43m"[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mf[39;49m[30;43m"[39;49m[30;43m/api/2.0/preview/scim/v2/Groups/[39;49m[30;43;01m{[39;49;00m[30;43mid[39;49m[30;43;01m}[39;49;00m[30;43m"[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mbody[39;49m[30;43m=[39;49m[30;43mbody[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mheaders[39;49m[30;43m=[39;49m[30;43mheaders[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/core.py:96[39m, in [36mApiClient.do[39m[34m(self, method, path, url, query, headers, body, raw, files, data, auth, response_headers)[39m
+[32m     94[39m merged_headers = {**[38;5;28mself[39m._cfg._custom_headers, **(headers [38;5;129;01mor[39;00m {})}
+[32m---> [39m[32m96[39m [38;5;28;01mreturn[39;00m [30;43mself[39;49m[30;43m.[39;49m[30;43m_api_client[39;49m[30;43m.[39;49m[30;43mdo[39;49m[30;43m([39;49m
+[32m     97[39m [30;43m    [39;49m[30;43mmethod[39;49m[30;43m=[39;49m[30;43mmethod[39;49m[30;43m,[39;49m
+[32m     98[39m [30;43m    [39;49m[30;43murl[39;49m[30;43m=[39;49m[30;43murl[39;49m[30;43m,[39;49m
+[32m     99[39m [30;43m    [39;49m[30;43mquery[39;49m[30;43m=[39;49m[30;43mquery[39;49m[30;43m,[39;49m
+[32m    100[39m [30;43m    [39;49m[30;43mheaders[39;49m[30;43m=[39;49m[30;43mmerged_headers[39;49m[30;43m,[39;49m
+[32m    101[39m [30;43m    [39;49m[30;43mbody[39;49m[30;43m=[39;49m[30;43mbody[39;49m[30;43m,[39;49m
+[32m    102[39m [30;43m    [39;49m[30;43mraw[39;49m[30;43m=[39;49m[30;43mraw[39;49m[30;43m,[39;49m
+[32m    103[39m [30;43m    [39;49m[30;43mfiles[39;49m[30;43m=[39;49m[30;43mfiles[39;49m[30;43m,[39;49m
+[32m    104[39m [30;43m    [39;49m[30;43mdata[39;49m[30;43m=[39;49m[30;43mdata[39;49m[30;43m,[39;49m
+[32m    105[39m [30;43m    [39;49m[30;43mauth[39;49m[30;43m=[39;49m[30;43mauth[39;49m[30;43m,[39;49m
+[32m    106[39m [30;43m    [39;49m[30;43mresponse_headers[39;49m[30;43m=[39;49m[30;43mresponse_headers[39;49m[30;43m,[39;49m
+[32m    107[39m [30;43m[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/_base_client.py:230[39m, in [36m_BaseClient.do[39m[34m(self, method, url, query, headers, body, raw, files, data, auth, response_headers)[39m
+[32m    228[39m     call = [38;5;28mself[39m._perform
+[32m--> [39m[32m230[39m response = [30;43mcall[39;49m[30;43m([39;49m
+[32m    231[39m [30;43m    [39;49m[30;43mmethod[39;49m[30;43m,[39;49m
+[32m    232[39m [30;43m    [39;49m[30;43murl[39;49m[30;43m,[39;49m
+[32m    233[39m [30;43m    [39;49m[30;43mquery[39;49m[30;43m=[39;49m[30;43mquery[39;49m[30;43m,[39;49m
+[32m    234[39m [30;43m    [39;49m[30;43mheaders[39;49m[30;43m=[39;49m[30;43mheaders[39;49m[30;43m,[39;49m
+[32m    235[39m [30;43m    [39;49m[30;43mbody[39;49m[30;43m=[39;49m[30;43mbody[39;49m[30;43m,[39;49m
+[32m    236[39m [30;43m    [39;49m[30;43mraw[39;49m[30;43m=[39;49m[30;43mraw[39;49m[30;43m,[39;49m
+[32m    237[39m [30;43m    [39;49m[30;43mfiles[39;49m[30;43m=[39;49m[30;43mfiles[39;49m[30;43m,[39;49m
+[32m    238[39m [30;43m    [39;49m[30;43mdata[39;49m[30;43m=[39;49m[30;43mdata[39;49m[30;43m,[39;49m
+[32m    239[39m [30;43m    [39;49m[30;43mauth[39;49m[30;43m=[39;49m[30;43mauth[39;49m[30;43m,[39;49m
+[32m    240[39m [30;43m[39;49m[30;43m)[39;49m
+[32m    242[39m resp = [38;5;28mdict[39m()
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/retries.py:59[39m, in [36mretried.<locals>.decorator.<locals>.wrapper[39m[34m(*args, **kwargs)[39m
+[32m     57[39m [38;5;28;01mif[39;00m retry_reason [38;5;129;01mis[39;00m [38;5;28;01mNone[39;00m:
+[32m     58[39m     [38;5;66;03m# raise if exception is not retryable[39;00m
+[32m---> [39m[32m59[39m     [38;5;28;01mraise[39;00m err
+[32m     61[39m logger.debug([33mf[39m[33m"[39m[33mRetrying: [39m[38;5;132;01m{[39;00mretry_reason[38;5;132;01m}[39;00m[33m (sleeping ~[39m[38;5;132;01m{[39;00msleep[38;5;132;01m}[39;00m[33ms)[39m[33m"[39m)
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/retries.py:38[39m, in [36mretried.<locals>.decorator.<locals>.wrapper[39m[34m(*args, **kwargs)[39m
+[32m     37[39m [38;5;28;01mtry[39;00m:
+[32m---> [39m[32m38[39m     [38;5;28;01mreturn[39;00m [30;43mfunc[39;49m[30;43m([39;49m[30;43m*[39;49m[30;43margs[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m*[39;49m[30;43m*[39;49m[30;43mkwargs[39;49m[30;43m)[39;49m
+[32m     39[39m [38;5;28;01mexcept[39;00m [38;5;167;01mException[39;00m [38;5;28;01mas[39;00m err:
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/_base_client.py:341[39m, in [36m_BaseClient._perform[39m[34m(self, method, url, query, headers, body, raw, files, data, auth)[39m
+[32m    340[39m [38;5;28;01mif[39;00m error [38;5;129;01mis[39;00m [38;5;129;01mnot[39;00m [38;5;28;01mNone[39;00m:
+[32m--> [39m[32m341[39m     [38;5;28;01mraise[39;00m error [38;5;28;01mfrom[39;00m[38;5;250m [39m[38;5;28;01mNone[39;00m
+[32m    343[39m [38;5;28;01mreturn[39;00m response
+
+[31mBadRequest[39m: invalidPath No such attribute with the name : members in the current resource
+
+The above exception was the direct cause of the following exception:
+
+[31mRuntimeError[39m                              Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[4][39m[32m, line 2[39m
+[32m      1[39m [38;5;28;01mfor[39;00m g [38;5;28;01min[39;00m GROUPS:
+[32m----> [39m[32m2[39m     set_member(g, [38;5;28;01mFalse[39;00m)
+[32m      3[39m EMAIL_SQL = f"SELECT store_id, region, store_manager_email FROM {C}.gold.store_directory ORDER BY store_id LIMIT 3"
+[32m      4[39m REGION_SQL = f"SELECT region, count(*) AS store_skus FROM {C}.gold.stockout_risk GROUP BY region ORDER BY region"
+[32m      5[39m wait_for(EMAIL_SQL, [38;5;28;01mlambda[39;00m rs: all([33m"***"[39m [38;5;28;01min[39;00m r.store_manager_email [38;5;28;01mfor[39;00m r [38;5;28;01min[39;00m rs), [33m"No groups — email masked"[39m)
+
+[36mCell[39m[36m [39m[32mIn[2][39m[32m, line 33[39m, in [36mset_member[39m[34m(group, present)[39m
+[32m     29[39m     [38;5;28;01mtry[39;00m:
+[32m     30[39m         w.groups.patch(groups[group].id, operations=[op],
+[32m     31[39m                        schemas=[iam.PatchSchema.URN_IETF_PARAMS_SCIM_API_MESSAGES_2_0_PATCH_OP])
+[32m     32[39m     [38;5;28;01mexcept[39;00m Exception [38;5;28;01mas[39;00m e:
+[32m---> [39m[32m33[39m         [38;5;28;01mraise[39;00m RuntimeError(f"membership change {group} present={present} failed: {e}") [38;5;28;01mfrom[39;00m e
+
+[31mRuntimeError[39m: membership change supply_chain_admins present=False failed: invalidPath No such attribute with the name : members in the current resource
+
+=== 2026-11-29T23:29:30Z executing notebooks/03_governance.ipynb
+[NbConvertApp] Converting notebook notebooks/03_governance.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+Traceback (most recent call last):
+  File "/Users/<user>/retail-stockout-prevention/.venv/bin/jupyter-nbconvert", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/jupyter_core/application.py", line 284, in launch_instance
+    super().launch_instance(argv=argv, **kwargs)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/traitlets/config/application.py", line 1080, in launch_instance
+    app.start()
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 420, in start
+    self.convert_notebooks()
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 597, in convert_notebooks
+    self.convert_single_notebook(notebook_filename)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 563, in convert_single_notebook
+    output, resources = self.export_single_notebook(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 487, in export_single_notebook
+    output, resources = self.exporter.from_filename(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 201, in from_filename
+    return self.from_file(f, resources=resources, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 220, in from_file
+    return self.from_notebook_node(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/notebook.py", line 36, in from_notebook_node
+    nb_copy, resources = super().from_notebook_node(nb, resources, **kw)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 154, in from_notebook_node
+    nb_copy, resources = self._preprocess(nb_copy, resources)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 353, in _preprocess
+    nbc, resc = preprocessor(nbc, resc)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/base.py", line 48, in __call__
+    return self.preprocess(nb, resources)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 103, in preprocess
+    self.preprocess_cell(cell, resources, index)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 124, in preprocess_cell
+    cell = self.execute_cell(cell, index, store_history=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/jupyter_core/utils/__init__.py", line 165, in wrapped
+    return loop.run_until_complete(inner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbclient/client.py", line 1062, in async_execute_cell
+    await self._check_raise_for_error(cell, cell_index, exec_reply)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
+    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
+nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
+------------------
+spark.sql(f"GRANT USE CATALOG ON CATALOG {C} TO `freshmart_analysts`")
+spark.sql(f"GRANT USE SCHEMA, SELECT ON SCHEMA {C}.gold TO `freshmart_analysts`")
+spark.sql(f"SHOW GRANTS ON SCHEMA {C}.gold").show(truncate=False)
+spark.sql(f"DESCRIBE TABLE EXTENDED {C}.gold.store_directory").show(60, truncate=False)
+spark.sql(f"""SELECT tag_name, tag_value, column_name FROM {C}.information_schema.column_tags
+WHERE table_name = 'store_directory'""").show(truncate=False)
+------------------
+
+
+[31m---------------------------------------------------------------------------[39m
+[31mAnalysisException[39m                         Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[7][39m[32m, line 1[39m
+[32m----> [39m[32m1[39m spark.sql(f"GRANT USE CATALOG ON CATALOG {C} TO `freshmart_analysts`")
+[32m      2[39m spark.sql(f"GRANT USE SCHEMA, SELECT ON SCHEMA {C}.gold TO `freshmart_analysts`")
+[32m      3[39m spark.sql(f"SHOW GRANTS ON SCHEMA {C}.gold").show(truncate=[38;5;28;01mFalse[39;00m)
+[32m      4[39m spark.sql(f"DESCRIBE TABLE EXTENDED {C}.gold.store_directory").show([32m60[39m, truncate=[38;5;28;01mFalse[39;00m)
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/session.py:879[39m, in [36mSparkSession.sql[39m[34m(self, sqlQuery, args, **kwargs)[39m
+[32m    876[39m         _views.append(SubqueryAlias(df._plan, name))
+[32m    878[39m cmd = SQL(sqlQuery, _args, _named_args, _views)
+[32m--> [39m[32m879[39m data, properties, ei = [30;43mself[39;49m[30;43m.[39;49m[30;43mclient[39;49m[30;43m.[39;49m[30;43mexecute_command[39;49m[30;43m([39;49m[30;43mcmd[39;49m[30;43m.[39;49m[30;43mcommand[39;49m[30;43m([39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43m_client[39;49m[30;43m)[39;49m[30;43m)[39;49m
+[32m    880[39m [38;5;28;01mif[39;00m [33m"[39m[33msql_command_result[39m[33m"[39m [38;5;129;01min[39;00m properties:
+[32m    881[39m     df = DataFrame(CachedRelation(properties[[33m"[39m[33msql_command_result[39m[33m"[39m]), [38;5;28mself[39m)
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:1611[39m, in [36mSparkConnectClient.execute_command[39m[34m(self, command, observations, extra_request_metadata)[39m
+[32m   1609[39m     req.user_context.user_id = [38;5;28mself[39m._user_id
+[32m   1610[39m [38;5;28mself[39m._set_command_in_plan(req.plan, command)
+[32m-> [39m[32m1611[39m data, _, metrics, observed_metrics, properties = [30;43mself[39;49m[30;43m.[39;49m[30;43m_execute_and_fetch[39;49m[30;43m([39;49m
+[32m   1612[39m [30;43m    [39;49m[30;43mreq[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mobservations[39;49m[30;43m [39;49m[30;43;01mor[39;49;00m[30;43m [39;49m[30;43m{[39;49m[30;43m}[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mextra_request_metadata[39;49m
+[32m   1613[39m [30;43m[39;49m[30;43m)[39;49m
+[32m   1614[39m [38;5;66;03m# Create a query execution object.[39;00m
+[32m   1615[39m ei = ExecutionInfo(metrics, observed_metrics)
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:2139[39m, in [36mSparkConnectClient._execute_and_fetch[39m[34m(self, req, observations, extra_request_metadata, self_destruct)[39m
+[32m   2136[39m properties: Dict[[38;5;28mstr[39m, Any] = {}
+[32m   2138[39m [38;5;28;01mwith[39;00m Progress(handlers=[38;5;28mself[39m._progress_handlers, operation_id=req.operation_id) [38;5;28;01mas[39;00m progress:
+[32m-> [39m[32m2139[39m [30;43m    [39;49m[30;43;01mfor[39;49;00m[30;43m [39;49m[30;43mresponse[39;49m[30;43m [39;49m[30;43;01min[39;49;00m[30;43m [39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43m_execute_and_fetch_as_iterator[39;49m[30;43m([39;49m
+[32m   2140[39m [30;43m        [39;49m[30;43mreq[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mobservations[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mextra_request_metadata[39;49m[30;43m [39;49m[30;43;01mor[39;49;00m[30;43m [39;49m[30;43m[[39;49m[30;43m][39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mprogress[39;49m[30;43m=[39;49m[30;43mprogress[39;49m
+[32m   2141[39m [30;43m    [39;49m[30;43m)[39;49m[30;43m:[39;49m
+[32m   2142[39m [30;43m        [39;49m[30;43;01mif[39;49;00m[30;43m [39;49m[30;43misinstance[39;49m[30;43m([39;49m[30;43mresponse[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mStructType[39;49m[30;43m)[39;49m[30;43m:[39;49m
+[32m   2143[39m [30;43m            [39;49m[30;43mschema[39;49m[30;43m [39;49m[30;43m=[39;49m[30;43m [39;49m[30;43mresponse[39;49m
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:2115[39m, in [36mSparkConnectClient._execute_and_fetch_as_iterator[39m[34m(self, req, observations, extra_request_metadata, progress)[39m
+[32m   2113[39m     [38;5;28;01mraise[39;00m kb
+[32m   2114[39m [38;5;28;01mexcept[39;00m [38;5;167;01mException[39;00m [38;5;28;01mas[39;00m error:
+[32m-> [39m[32m2115[39m     [30;43mself[39;49m[30;43m.[39;49m[30;43m_handle_error[39;49m[30;43m([39;49m[30;43merror[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:2433[39m, in [36mSparkConnectClient._handle_error[39m[34m(self, error)[39m
+[32m   2431[39m     [38;5;28mself[39m.thread_local.inside_error_handling = [38;5;28;01mTrue[39;00m
+[32m   2432[39m     [38;5;28;01mif[39;00m [38;5;28misinstance[39m(error, grpc.RpcError):
+[32m-> [39m[32m2433[39m         [30;43mself[39;49m[30;43m.[39;49m[30;43m_handle_rpc_error[39;49m[30;43m([39;49m[30;43merror[39;49m[30;43m)[39;49m
+[32m   2434[39m     [38;5;28;01mraise[39;00m error
+[32m   2435[39m [38;5;28;01mfinally[39;00m:
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/pyspark/sql/connect/client/core.py:2511[39m, in [36mSparkConnectClient._handle_rpc_error[39m[34m(self, rpc_error)[39m
+[32m   2507[39m             logger.debug([33mf[39m[33m"[39m[33mReceived ErrorInfo: [39m[38;5;132;01m{[39;00minfo[38;5;132;01m}[39;00m[33m"[39m)
+[32m   2509[39m             [38;5;28mself[39m._handle_rpc_error_with_error_info(info, status.message, status_code)  [38;5;66;03m# EDGE[39;00m
+[32m-> [39m[32m2511[39m             [38;5;28;01mraise[39;00m convert_exception(
+[32m   2512[39m                 info,
+[32m   2513[39m                 status.message,
+[32m   2514[39m                 [38;5;28mself[39m._fetch_enriched_error(info),
+[32m   2515[39m                 [38;5;28mself[39m._display_server_stack_trace(),
+[32m   2516[39m                 status_code,
+[32m   2517[39m             ) [38;5;28;01mfrom[39;00m[38;5;250m [39m[38;5;28;01mNone[39;00m
+[32m   2519[39m     [38;5;28;01mraise[39;00m SparkConnectGrpcException(
+[32m   2520[39m         message=status.message,
+[32m   2521[39m         sql_state=ErrorCode.CLIENT_UNEXPECTED_MISSING_SQL_STATE,  [38;5;66;03m# EDGE[39;00m
+[32m   2522[39m         grpc_status_code=status_code,
+[32m   2523[39m     ) [38;5;28;01mfrom[39;00m[38;5;250m [39m[38;5;28;01mNone[39;00m
+[32m   2524[39m [38;5;28;01melse[39;00m:
+
+[31mAnalysisException[39m: [RequestId=5048926d-2298-4f38-a895-6edd5141faff ErrorClass=PRINCIPAL_DOES_NOT_EXIST.PRINCIPAL_DOES_NOT_EXIST] Could not find principal with name freshmart_analysts.
+
+JVM stacktrace:
+com.databricks.sql.managedcatalog.UnityCatalogServiceException
+	at com.databricks.sql.managedcatalog.client.ErrorDetailsHandlerImpl.wrapServiceException(ErrorDetailsHandler.scala:165)
+	at com.databricks.sql.managedcatalog.client.ErrorDetailsHandlerImpl.wrapServiceException$(ErrorDetailsHandler.scala:88)
+	at com.databricks.managedcatalog.ManagedCatalogClientImpl.wrapServiceException(ManagedCatalogClientImpl.scala:44)
+	at com.databricks.sql.managedcatalog.client.ManagedCatalogClientImpl.recordAndWrapExceptionBase(ManagedCatalogClientImpl.scala:9171)
+	at com.databricks.sql.managedcatalog.client.ManagedCatalogClientImpl.recordAndWrapException(ManagedCatalogClientImpl.scala:9121)
+	at com.databricks.sql.managedcatalog.client.ManagedCatalogClientImpl.updatePermissions(ManagedCatalogClientImpl.scala:6312)
+	at com.databricks.sql.managedcatalog.ManagedCatalogCommon.addPermissions(ManagedCatalogCommon.scala:4811)
+	at com.databricks.sql.managedcatalog.ProfiledManagedCatalog.$anonfun$addPermissions$1(ProfiledManagedCatalog.scala:1066)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at org.apache.spark.sql.catalyst.MetricKeyUtils$.measure(MetricKey.scala:3631)
+	at com.databricks.sql.managedcatalog.ProfiledManagedCatalog.$anonfun$profile$1(ProfiledManagedCatalog.scala:80)
+	at com.databricks.spark.util.FrameProfiler$.record(FrameProfiler.scala:115)
+	at com.databricks.sql.managedcatalog.ProfiledManagedCatalog.profile(ProfiledManagedCatalog.scala:79)
+	at com.databricks.sql.managedcatalog.ProfiledManagedCatalog.addPermissions(ProfiledManagedCatalog.scala:1066)
+	at com.databricks.sql.managedcatalog.ManagedCatalogSessionCatalog.addPermissions(ManagedCatalogSessionCatalog.scala:5602)
+	at com.databricks.sql.managedcatalog.command.GrantPermissionsCommandV2.run(PermissionCommands.scala:357)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.$anonfun$sideEffectResult$3(commands.scala:107)
+	at com.databricks.sql.planevolution.PlanEvolutionManifestCapturing$.owningCapture(PlanEvolutionManifestCapturing.scala:177)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.runOwningCapture(commands.scala:149)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.$anonfun$sideEffectResult$2(commands.scala:107)
+	at org.apache.spark.sql.execution.SparkPlan.runCommandInAetherOrSpark(SparkPlan.scala:239)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.$anonfun$sideEffectResult$1(commands.scala:106)
+	at com.databricks.spark.util.FrameProfiler$.record(FrameProfiler.scala:115)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.sideEffectResult$lzycompute(commands.scala:103)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.sideEffectResult(commands.scala:102)
+	at org.apache.spark.sql.execution.command.ExecutedCommandExec.executeCollect(commands.scala:118)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$10(QueryExecution.scala:3351)
+	at com.databricks.util.LexicalThreadLocal$Handle.runWith(LexicalThreadLocal.scala:63)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$9(QueryExecution.scala:3341)
+	at com.databricks.util.LexicalThreadLocal$Handle.runWith(LexicalThreadLocal.scala:63)
+	at org.apache.spark.sql.execution.QueryExecution$.executeWithCaches$1(QueryExecution.scala:3341)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$8(QueryExecution.scala:3347)
+	at org.apache.spark.sql.catalyst.QueryPlanningTracker$.withTracker(QueryPlanningTracker.scala:329)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$7(QueryExecution.scala:3334)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$29(SQLExecution.scala:1708)
+	at com.databricks.sql.util.MemoryTrackerHelper.withMemoryTracking(MemoryTrackerHelper.scala:111)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$26(SQLExecution.scala:1624)
+	at com.databricks.unity.UCSManager$.withTemporaryScope(UCSManager.scala:168)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$25(SQLExecution.scala:1497)
+	at org.apache.spark.sql.execution.SQLExecution$.withSessionTagsApplied(SQLExecution.scala:2501)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$24(SQLExecution.scala:1486)
+	at org.apache.spark.JobArtifactSet$.withActiveJobArtifactState(JobArtifactSet.scala:97)
+	at org.apache.spark.sql.artifact.ArtifactManager.$anonfun$withResources$1(ArtifactManager.scala:169)
+	at org.apache.spark.sql.artifact.ArtifactManager.withClassLoaderIfNeeded(ArtifactManager.scala:163)
+	at org.apache.spark.sql.artifact.ArtifactManager.withResources(ArtifactManager.scala:168)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$23(SQLExecution.scala:1486)
+	at org.apache.spark.sql.execution.SQLExecution$.withSQLConfPropagated(SQLExecution.scala:2536)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$3(SQLExecution.scala:1485)
+	at org.apache.spark.sql.execution.SQLExecution$.withEventV2ActionScope(SQLExecution.scala:1176)
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionId0$1(SQLExecution.scala:1225)
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:880)
+	at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId0(SQLExecution.scala:1213)
+	at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId(SQLExecution.scala:2454)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$6(QueryExecution.scala:3334)
+	at org.apache.spark.sql.execution.QueryExecution$.withInternalError(QueryExecution.scala:3190)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$5(QueryExecution.scala:3330)
+	at org.apache.spark.sql.execution.QueryExecution.withMVTagsIfNecessary(QueryExecution.scala:1449)
+	at org.apache.spark.sql.execution.QueryExecution$.$anonfun$runCommand$4(QueryExecution.scala:3322)
+	at scala.Option.map(Option.scala:242)
+	at org.apache.spark.sql.execution.QueryExecution$.executeWithMVTags$1(QueryExecution.scala:3322)
+	at org.apache.spark.sql.execution.QueryExecution$.runCommand(QueryExecution.scala:3328)
+	at org.apache.spark.sql.execution.QueryExecution.org$apache$spark$sql$execution$QueryExecution$$eagerlyExecute$1(QueryExecution.scala:1494)
+	at org.apache.spark.sql.execution.QueryExecution$$anonfun$$nestedInanonfun$eagerlyExecuteCommands$1$1.applyOrElse(QueryExecution.scala:1511)
+	at org.apache.spark.sql.execution.QueryExecution$$anonfun$$nestedInanonfun$eagerlyExecuteCommands$1$1.applyOrElse(QueryExecution.scala:1503)
+	at org.apache.spark.sql.catalyst.trees.TreeNode.applyRule(TreeNode.scala:657)
+	at org.apache.spark.sql.catalyst.trees.TreeNode.transformDownWithPruningCore(TreeNode.scala:710)
+	at org.apache.spark.sql.catalyst.trees.TreeNode.transformDownWithPruning(TreeNode.scala:694)
+	at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.org$apache$spark$sql$catalyst$plans$logical$AnalysisHelper$$super$transformDownWithPruning(LogicalPlan.scala:50)
+	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning(AnalysisHelper.scala:368)
+	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper.transformDownWithPruning$(AnalysisHelper.scala:364)
+	at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:50)
+	at org.apache.spark.sql.catalyst.plans.logical.LogicalPlan.transformDownWithPruning(LogicalPlan.scala:50)
+	at org.apache.spark.sql.catalyst.trees.TreeNode.transformDown(TreeNode.scala:647)
+	at org.apache.spark.sql.execution.QueryExecution.$anonfun$eagerlyExecuteCommands$1(QueryExecution.scala:1503)
+	at org.apache.spark.sql.catalyst.plans.logical.AnalysisHelper$.allowInvokingTransformsInAnalyzer(AnalysisHelper.scala:441)
+	at org.apache.spark.sql.execution.QueryExecution.eagerlyExecuteCommands(QueryExecution.scala:1503)
+	at org.apache.spark.sql.execution.QueryExecution.$anonfun$lazyCommandExecuted$1(QueryExecution.scala:1403)
+	at scala.util.Try$.apply(Try.scala:217)
+	at org.apache.spark.util.Utils$.doTryWithCallerStacktrace(Utils.scala:1808)
+	at org.apache.spark.util.Utils$.getTryWithCallerStacktrace(Utils.scala:1858)
+	at org.apache.spark.util.LazyTry.get(LazyTry.scala:78)
+	at org.apache.spark.sql.execution.QueryExecution.$anonfun$commandExecuted$1(QueryExecution.scala:1409)
+	at org.apache.spark.sql.execution.QueryExecution.withAbortTransactionOnFailure(QueryExecution.scala:2627)
+	at org.apache.spark.sql.execution.QueryExecution.commandExecuted(QueryExecution.scala:1409)
+	at org.apache.spark.sql.classic.Dataset.<init>(Dataset.scala:441)
+	at org.apache.spark.sql.classic.Dataset$.$anonfun$ofRows$3(Dataset.scala:174)
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:880)
+	at org.apache.spark.sql.classic.SparkSession.$anonfun$withActiveAndFrameProfiler$1(SparkSession.scala:1366)
+	at com.databricks.spark.util.FrameProfiler$.record(FrameProfiler.scala:115)
+	at org.apache.spark.sql.classic.SparkSession.withActiveAndFrameProfiler(SparkSession.scala:1366)
+	at org.apache.spark.sql.classic.Dataset$.ofRows(Dataset.scala:165)
+	at org.apache.spark.sql.classic.SparkSession.$anonfun$sql$6(SparkSession.scala:1037)
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:880)
+	at org.apache.spark.sql.classic.SparkSession.sql(SparkSession.scala:1002)
+	at org.apache.spark.sql.connect.planner.SparkConnectPlanner.executeSQL(SparkConnectPlanner.scala:4860)
+	at org.apache.spark.sql.connect.planner.SparkConnectPlanner.$anonfun$handleSqlCommand$4(SparkConnectPlanner.scala:4600)
+	at org.apache.spark.sql.connect.execution.SparkConnectPlanningRetry$.compile(SparkConnectPlanningRetry.scala:92)
+	at org.apache.spark.sql.connect.execution.SparkConnectPlanningRetry$.compileDataFrame(SparkConnectPlanningRetry.scala:143)
+	at org.apache.spark.sql.connect.planner.SparkConnectPlanner.handleSqlCommand(SparkConnectPlanner.scala:4600)
+	at org.apache.spark.sql.connect.planner.SparkConnectPlanner.process(SparkConnectPlanner.scala:4140)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$handleCommand$1(ExecuteThreadRunner.scala:574)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at org.apache.spark.sql.execution.SQLExecution$.withPreExecutionPhaseWatch(SQLExecution.scala:2326)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.withPreExecutionPhaseWatch(ExecuteThreadRunner.scala:553)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.handleCommand(ExecuteThreadRunner.scala:574)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$executeInternal$15(ExecuteThreadRunner.scala:442)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at com.databricks.util.LexicalThreadLocal$Handle.runWith(LexicalThreadLocal.scala:63)
+	at org.apache.spark.sql.connect.execution.SparkConnectUdfRejectionScope$.withExecutionSideEffectScope(SparkConnectUdfRejectionScope.scala:31)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$executeInternal$1(ExecuteThreadRunner.scala:441)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$executeInternal$1$adapted(ExecuteThreadRunner.scala:348)
+	at org.apache.spark.sql.connect.service.SessionHolder.$anonfun$withSession$2(SessionHolder.scala:1001)
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:880)
+	at org.apache.spark.sql.connect.service.SessionHolder.$anonfun$withSession$1(SessionHolder.scala:1001)
+	at org.apache.spark.JobArtifactSet$.withActiveJobArtifactState(JobArtifactSet.scala:97)
+	at org.apache.spark.sql.artifact.ArtifactManager.$anonfun$withResources$1(ArtifactManager.scala:169)
+	at org.apache.spark.sql.artifact.ArtifactManager.withClassLoaderIfNeeded(ArtifactManager.scala:163)
+	at org.apache.spark.sql.artifact.ArtifactManager.withResources(ArtifactManager.scala:168)
+	at org.apache.spark.sql.connect.service.SessionHolder.withSession(SessionHolder.scala:1000)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.executeInternal(ExecuteThreadRunner.scala:348)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.$anonfun$execute$1(ExecuteThreadRunner.scala:204)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at com.databricks.spark.connect.service.UtilizationMetrics.recordActiveQueries(UtilizationMetrics.scala:102)
+	at com.databricks.spark.connect.service.UtilizationMetrics.recordActiveQueries$(UtilizationMetrics.scala:99)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.recordActiveQueries(ExecuteThreadRunner.scala:63)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner.org$apache$spark$sql$connect$execution$ExecuteThreadRunner$$execute(ExecuteThreadRunner.scala:196)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner$ExecutionThread.$anonfun$run$3(ExecuteThreadRunner.scala:647)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at com.databricks.spark.util.DBRTracing$.withSpanFromParent(DBRTracing.scala:70)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner$ExecutionThread.$anonfun$run$2(ExecuteThreadRunner.scala:647)
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.scala:18)
+	at com.databricks.unity.UCSEphemeralState$Handle.runWith(UCSEphemeralState.scala:51)
+	at com.databricks.unity.HandleImpl.runWith(UCSHandle.scala:138)
+	at com.databricks.unity.HandleImpl.$anonfun$runWithAndClose$1(UCSHandle.scala:147)
+	at scala.util.Using$.resource(Using.scala:296)
+	at com.databricks.unity.HandleImpl.runWithAndClose(UCSHandle.scala:146)
+	at org.apache.spark.sql.connect.execution.ExecuteThreadRunner$ExecutionThread.run(ExecuteThreadRunner.scala:646)
+
+=== 2026-11-29T23:37:48Z executing notebooks/03_governance.ipynb
+[NbConvertApp] Converting notebook notebooks/03_governance.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 52844 bytes to notebooks/03_governance.ipynb
+=== 2026-11-30T00:15:54Z finished notebooks/03_governance.ipynb
+=== 2026-11-30T00:31:56Z executing notebooks/04_lakebase_and_loop.ipynb
+[NbConvertApp] Converting notebook notebooks/04_lakebase_and_loop.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+Traceback (most recent call last):
+  File "/Users/<user>/retail-stockout-prevention/.venv/bin/jupyter-nbconvert", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/jupyter_core/application.py", line 284, in launch_instance
+    super().launch_instance(argv=argv, **kwargs)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/traitlets/config/application.py", line 1080, in launch_instance
+    app.start()
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 420, in start
+    self.convert_notebooks()
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 597, in convert_notebooks
+    self.convert_single_notebook(notebook_filename)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 563, in convert_single_notebook
+    output, resources = self.export_single_notebook(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 487, in export_single_notebook
+    output, resources = self.exporter.from_filename(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 201, in from_filename
+    return self.from_file(f, resources=resources, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 220, in from_file
+    return self.from_notebook_node(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/notebook.py", line 36, in from_notebook_node
+    nb_copy, resources = super().from_notebook_node(nb, resources, **kw)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 154, in from_notebook_node
+    nb_copy, resources = self._preprocess(nb_copy, resources)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 353, in _preprocess
+    nbc, resc = preprocessor(nbc, resc)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/base.py", line 48, in __call__
+    return self.preprocess(nb, resources)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 103, in preprocess
+    self.preprocess_cell(cell, resources, index)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 124, in preprocess_cell
+    cell = self.execute_cell(cell, index, store_history=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/jupyter_core/utils/__init__.py", line 165, in wrapped
+    return loop.run_until_complete(inner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbclient/client.py", line 1062, in async_execute_cell
+    await self._check_raise_for_error(cell, cell_index, exec_reply)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
+    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
+nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
+------------------
+import time
+from databricks.sdk import WorkspaceClient
+from databricks.sdk.service.database import (DatabaseCatalog, NewPipelineSpec, SyncedDatabaseTable,
+                                             SyncedTableSchedulingPolicy, SyncedTableSpec, SyncedTableState)
+from pyspark.sql.types import IntegerType, LongType, StringType, StructField, StructType, TimestampType
+from app import backend
+C, INSTANCE, PGDB, OPS = CATALOG, "freshmart-lb", "freshmart", "freshmart_ops"
+SYNCED = f"{C}.ops.replenishment_alerts_synced"   # synced table lives in the existing catalog (see below)
+w = WorkspaceClient()
+inst = w.database.get_database_instance(INSTANCE)
+print("instance:", inst.name, inst.state.value, "| capacity:", inst.capacity, "|", inst.pg_version.value)
+------------------
+
+
+[31m---------------------------------------------------------------------------[39m
+[31mAttributeError[39m                            Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[2][39m[32m, line 11[39m
+[32m      7[39m C, INSTANCE, PGDB, OPS = CATALOG, [33m"freshmart-lb"[39m, [33m"freshmart"[39m, [33m"freshmart_ops"[39m
+[32m      8[39m SYNCED = f"{C}.ops.replenishment_alerts_synced"   [38;5;66;03m# synced table lives in the existing catalog (see below)[39;00m
+[32m      9[39m w = WorkspaceClient()
+[32m     10[39m inst = w.database.get_database_instance(INSTANCE)
+[32m---> [39m[32m11[39m print([33m"instance:"[39m, inst.name, inst.state.value, [33m"| capacity:"[39m, inst.capacity, [33m"|"[39m, inst.pg_version.value)
+
+[31mAttributeError[39m: 'str' object has no attribute 'value'
+
+=== 2026-11-30T00:32:16Z executing notebooks/04_lakebase_and_loop.ipynb
+[NbConvertApp] Converting notebook notebooks/04_lakebase_and_loop.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 25180 bytes to notebooks/04_lakebase_and_loop.ipynb
+=== 2026-11-30T00:33:37Z finished notebooks/04_lakebase_and_loop.ipynb
+=== 2026-11-30T00:34:02Z executing notebooks/04_lakebase_and_loop.ipynb
+[NbConvertApp] Converting notebook notebooks/04_lakebase_and_loop.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+Traceback (most recent call last):
+  File "/Users/<user>/retail-stockout-prevention/.venv/bin/jupyter-nbconvert", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/jupyter_core/application.py", line 284, in launch_instance
+    super().launch_instance(argv=argv, **kwargs)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/traitlets/config/application.py", line 1080, in launch_instance
+    app.start()
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 420, in start
+    self.convert_notebooks()
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 597, in convert_notebooks
+    self.convert_single_notebook(notebook_filename)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 563, in convert_single_notebook
+    output, resources = self.export_single_notebook(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 487, in export_single_notebook
+    output, resources = self.exporter.from_filename(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 201, in from_filename
+    return self.from_file(f, resources=resources, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 220, in from_file
+    return self.from_notebook_node(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/notebook.py", line 36, in from_notebook_node
+    nb_copy, resources = super().from_notebook_node(nb, resources, **kw)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 154, in from_notebook_node
+    nb_copy, resources = self._preprocess(nb_copy, resources)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 353, in _preprocess
+    nbc, resc = preprocessor(nbc, resc)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/base.py", line 48, in __call__
+    return self.preprocess(nb, resources)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 103, in preprocess
+    self.preprocess_cell(cell, resources, index)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 124, in preprocess_cell
+    cell = self.execute_cell(cell, index, store_history=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/jupyter_core/utils/__init__.py", line 165, in wrapped
+    return loop.run_until_complete(inner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/<user>/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbclient/client.py", line 1062, in async_execute_cell
+    await self._check_raise_for_error(cell, cell_index, exec_reply)
+  File "/Users/<user>/retail-stockout-prevention/.venv/lib/python3.12/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
+    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
+nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
+------------------
+ONLINE = {SyncedTableState.SYNCED_TABLE_ONLINE, SyncedTableState.SYNCED_TABLE_ONLINE_NO_PENDING_UPDATE}
+try:
+    st = w.database.get_synced_database_table(SYNCED)
+    pid = st.data_synchronization_status.pipeline_id
+    upd = w.pipelines.start_update(pid, full_refresh=True).update_id
+    print("refreshing existing synced table via pipeline update")
+    for _ in range(60):
+        u = w.pipelines.get_update(pid, upd).update.state.value
+        print(time.strftime("%H:%M:%S"), "pipeline update:", u)
+        if u in ("COMPLETED", "FAILED", "CANCELED"):
+            break
+        time.sleep(20)
+    assert u == "COMPLETED", u
+except Exception as e:
+    if "does not exist" not in str(e) and type(e).__name__ != "NotFound":
+        raise
+    w.database.create_synced_database_table(SyncedDatabaseTable(
+        name=SYNCED, database_instance_name=INSTANCE, logical_database_name=PGDB,
+        spec=SyncedTableSpec(source_table_full_name=f"{C}.gold.replenishment_alerts", primary_key_columns=["alert_id"],
+                             scheduling_policy=SyncedTableSchedulingPolicy.SNAPSHOT,
+                             create_database_objects_if_missing=True,
+                             new_pipeline_spec=NewPipelineSpec(storage_catalog=C, storage_schema="ops"))))
+    print("created synced table", SYNCED)
+for _ in range(60):
+    st = w.database.get_synced_database_table(SYNCED)
+    state = st.data_synchronization_status.detailed_state
+    print(time.strftime("%H:%M:%S"), state.value if state else None)
+    if state in ONLINE:
+        break
+    assert state is None or "FAILED" not in state.value, st.data_synchronization_status.message
+    time.sleep(30)
+assert state in ONLINE, state
+print("target:", st.effective_database_instance_name, "/", st.effective_logical_database_name)
+------------------
+
+----- stdout -----
+refreshing existing synced table via pipeline update
+----- stdout -----
+18:34:15 pipeline update: CREATED
+------------------
+
+[31m---------------------------------------------------------------------------[39m
+[31mRemoteDisconnected[39m                        Traceback (most recent call last)
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py:793[39m, in [36mHTTPConnectionPool.urlopen[39m[34m(self, method, url, body, headers, retries, redirect, assert_same_host, timeout, pool_timeout, release_conn, chunked, body_pos, preload_content, decode_content, **response_kw)[39m
+[32m    792[39m [38;5;66;03m# Make the request on the HTTPConnection object[39;00m
+[32m--> [39m[32m793[39m response = [30;43mself[39;49m[30;43m.[39;49m[30;43m_make_request[39;49m[30;43m([39;49m
+[32m    794[39m [30;43m    [39;49m[30;43mconn[39;49m[30;43m,[39;49m
+[32m    795[39m [30;43m    [39;49m[30;43mmethod[39;49m[30;43m,[39;49m
+[32m    796[39m [30;43m    [39;49m[30;43murl[39;49m[30;43m,[39;49m
+[32m    797[39m [30;43m    [39;49m[30;43mtimeout[39;49m[30;43m=[39;49m[30;43mtimeout_obj[39;49m[30;43m,[39;49m
+[32m    798[39m [30;43m    [39;49m[30;43mbody[39;49m[30;43m=[39;49m[30;43mbody[39;49m[30;43m,[39;49m
+[32m    799[39m [30;43m    [39;49m[30;43mheaders[39;49m[30;43m=[39;49m[30;43mheaders[39;49m[30;43m,[39;49m
+[32m    800[39m [30;43m    [39;49m[30;43mchunked[39;49m[30;43m=[39;49m[30;43mchunked[39;49m[30;43m,[39;49m
+[32m    801[39m [30;43m    [39;49m[30;43mretries[39;49m[30;43m=[39;49m[30;43mretries[39;49m[30;43m,[39;49m
+[32m    802[39m [30;43m    [39;49m[30;43mresponse_conn[39;49m[30;43m=[39;49m[30;43mresponse_conn[39;49m[30;43m,[39;49m
+[32m    803[39m [30;43m    [39;49m[30;43mpreload_content[39;49m[30;43m=[39;49m[30;43mpreload_content[39;49m[30;43m,[39;49m
+[32m    804[39m [30;43m    [39;49m[30;43mdecode_content[39;49m[30;43m=[39;49m[30;43mdecode_content[39;49m[30;43m,[39;49m
+[32m    805[39m [30;43m    [39;49m[30;43m*[39;49m[30;43m*[39;49m[30;43mresponse_kw[39;49m[30;43m,[39;49m
+[32m    806[39m [30;43m[39;49m[30;43m)[39;49m
+[32m    808[39m [38;5;66;03m# Everything went great![39;00m
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py:540[39m, in [36mHTTPConnectionPool._make_request[39m[34m(self, conn, method, url, body, headers, retries, timeout, chunked, response_conn, preload_content, decode_content, enforce_content_length)[39m
+[32m    539[39m [38;5;28;01mtry[39;00m:
+[32m--> [39m[32m540[39m     response = [30;43mconn[39;49m[30;43m.[39;49m[30;43mgetresponse[39;49m[30;43m([39;49m[30;43m)[39;49m
+[32m    541[39m [38;5;28;01mexcept[39;00m (BaseSSLError, [38;5;167;01mOSError[39;00m) [38;5;28;01mas[39;00m e:
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/urllib3/connection.py:638[39m, in [36mHTTPConnection.getresponse[39m[34m(self)[39m
+[32m    637[39m [38;5;66;03m# Get the response from http.client.HTTPConnection[39;00m
+[32m--> [39m[32m638[39m httplib_response = [30;43msuper[39;49m[30;43m([39;49m[30;43m)[39;49m[30;43m.[39;49m[30;43mgetresponse[39;49m[30;43m([39;49m[30;43m)[39;49m
+[32m    640[39m [38;5;28;01mtry[39;00m:
+
+[36mFile [39m[32m~/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/http/client.py:1450[39m, in [36mHTTPConnection.getresponse[39m[34m(self)[39m
+[32m   1449[39m [38;5;28;01mtry[39;00m:
+[32m-> [39m[32m1450[39m     [30;43mresponse[39;49m[30;43m.[39;49m[30;43mbegin[39;49m[30;43m([39;49m[30;43m)[39;49m
+[32m   1451[39m [38;5;28;01mexcept[39;00m [38;5;167;01mConnectionError[39;00m:
+
+[36mFile [39m[32m~/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/http/client.py:336[39m, in [36mHTTPResponse.begin[39m[34m(self)[39m
+[32m    335[39m [38;5;28;01mwhile[39;00m [38;5;28;01mTrue[39;00m:
+[32m--> [39m[32m336[39m     version, status, reason = [30;43mself[39;49m[30;43m.[39;49m[30;43m_read_status[39;49m[30;43m([39;49m[30;43m)[39;49m
+[32m    337[39m     [38;5;28;01mif[39;00m status != CONTINUE:
+
+[36mFile [39m[32m~/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/http/client.py:305[39m, in [36mHTTPResponse._read_status[39m[34m(self)[39m
+[32m    302[39m [38;5;28;01mif[39;00m [38;5;129;01mnot[39;00m line:
+[32m    303[39m     [38;5;66;03m# Presumably, the server closed the connection before[39;00m
+[32m    304[39m     [38;5;66;03m# sending a valid response.[39;00m
+[32m--> [39m[32m305[39m     [38;5;28;01mraise[39;00m RemoteDisconnected([33m"[39m[33mRemote end closed connection without[39m[33m"[39m
+[32m    306[39m                              [33m"[39m[33m response[39m[33m"[39m)
+[32m    307[39m [38;5;28;01mtry[39;00m:
+
+[31mRemoteDisconnected[39m: Remote end closed connection without response
+
+During handling of the above exception, another exception occurred:
+
+[31mProtocolError[39m                             Traceback (most recent call last)
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/requests/adapters.py:696[39m, in [36mHTTPAdapter.send[39m[34m(self, request, stream, timeout, verify, cert, proxies)[39m
+[32m    695[39m [38;5;28;01mtry[39;00m:
+[32m--> [39m[32m696[39m     resp = [30;43mconn[39;49m[30;43m.[39;49m[30;43murlopen[39;49m[30;43m([39;49m
+[32m    697[39m [30;43m        [39;49m[30;43mmethod[39;49m[30;43m=[39;49m[30;43mrequest[39;49m[30;43m.[39;49m[30;43mmethod[39;49m[30;43m,[39;49m
+[32m    698[39m [30;43m        [39;49m[30;43murl[39;49m[30;43m=[39;49m[30;43murl[39;49m[30;43m,[39;49m
+[32m    699[39m [30;43m        [39;49m[30;43mbody[39;49m[30;43m=[39;49m[30;43mrequest[39;49m[30;43m.[39;49m[30;43mbody[39;49m[30;43m,[39;49m[30;43m  [39;49m[30;43;03m# type: ignore[arg-type]  # urllib3 stubs don't accept Iterable[bytes | str][39;49;00m
+[32m    700[39m [30;43m        [39;49m[30;43mheaders[39;49m[30;43m=[39;49m[30;43mrequest[39;49m[30;43m.[39;49m[30;43mheaders[39;49m[30;43m,[39;49m[30;43m  [39;49m[30;43;03m# type: ignore[arg-type]  # urllib3#3072[39;49;00m
+[32m    701[39m [30;43m        [39;49m[30;43mredirect[39;49m[30;43m=[39;49m[30;43;01mFalse[39;49;00m[30;43m,[39;49m
+[32m    702[39m [30;43m        [39;49m[30;43massert_same_host[39;49m[30;43m=[39;49m[30;43;01mFalse[39;49;00m[30;43m,[39;49m
+[32m    703[39m [30;43m        [39;49m[30;43mpreload_content[39;49m[30;43m=[39;49m[30;43;01mFalse[39;49;00m[30;43m,[39;49m
+[32m    704[39m [30;43m        [39;49m[30;43mdecode_content[39;49m[30;43m=[39;49m[30;43;01mFalse[39;49;00m[30;43m,[39;49m
+[32m    705[39m [30;43m        [39;49m[30;43mretries[39;49m[30;43m=[39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43mmax_retries[39;49m[30;43m,[39;49m
+[32m    706[39m [30;43m        [39;49m[30;43mtimeout[39;49m[30;43m=[39;49m[30;43mresolved_timeout[39;49m[30;43m,[39;49m
+[32m    707[39m [30;43m        [39;49m[30;43mchunked[39;49m[30;43m=[39;49m[30;43mchunked[39;49m[30;43m,[39;49m
+[32m    708[39m [30;43m    [39;49m[30;43m)[39;49m
+[32m    710[39m [38;5;28;01mexcept[39;00m (ProtocolError, [38;5;167;01mOSError[39;00m) [38;5;28;01mas[39;00m err:
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py:847[39m, in [36mHTTPConnectionPool.urlopen[39m[34m(self, method, url, body, headers, retries, redirect, assert_same_host, timeout, pool_timeout, release_conn, chunked, body_pos, preload_content, decode_content, **response_kw)[39m
+[32m    845[39m     new_e = ProtocolError([33m"[39m[33mConnection aborted.[39m[33m"[39m, new_e)
+[32m--> [39m[32m847[39m retries = [30;43mretries[39;49m[30;43m.[39;49m[30;43mincrement[39;49m[30;43m([39;49m
+[32m    848[39m [30;43m    [39;49m[30;43mmethod[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43murl[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43merror[39;49m[30;43m=[39;49m[30;43mnew_e[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m_pool[39;49m[30;43m=[39;49m[30;43mself[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m_stacktrace[39;49m[30;43m=[39;49m[30;43msys[39;49m[30;43m.[39;49m[30;43mexc_info[39;49m[30;43m([39;49m[30;43m)[39;49m[30;43m[[39;49m[30;43m2[39;49m[30;43m][39;49m
+[32m    849[39m [30;43m[39;49m[30;43m)[39;49m
+[32m    850[39m retries.sleep()
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/urllib3/util/retry.py:510[39m, in [36mRetry.increment[39m[34m(self, method, url, response, error, _pool, _stacktrace)[39m
+[32m    509[39m [38;5;28;01mif[39;00m read [38;5;129;01mis[39;00m [38;5;28;01mFalse[39;00m [38;5;129;01mor[39;00m method [38;5;129;01mis[39;00m [38;5;28;01mNone[39;00m [38;5;129;01mor[39;00m [38;5;129;01mnot[39;00m [38;5;28mself[39m._is_method_retryable(method):
+[32m--> [39m[32m510[39m     [38;5;28;01mraise[39;00m [30;43mreraise[39;49m[30;43m([39;49m[30;43mtype[39;49m[30;43m([39;49m[30;43merror[39;49m[30;43m)[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43merror[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m_stacktrace[39;49m[30;43m)[39;49m
+[32m    511[39m [38;5;28;01melif[39;00m read [38;5;129;01mis[39;00m [38;5;129;01mnot[39;00m [38;5;28;01mNone[39;00m:
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/urllib3/util/util.py:38[39m, in [36mreraise[39m[34m(tp, value, tb)[39m
+[32m     37[39m [38;5;28;01mif[39;00m value.__traceback__ [38;5;129;01mis[39;00m [38;5;129;01mnot[39;00m tb:
+[32m---> [39m[32m38[39m     [38;5;28;01mraise[39;00m value.with_traceback(tb)
+[32m     39[39m [38;5;28;01mraise[39;00m value
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py:793[39m, in [36mHTTPConnectionPool.urlopen[39m[34m(self, method, url, body, headers, retries, redirect, assert_same_host, timeout, pool_timeout, release_conn, chunked, body_pos, preload_content, decode_content, **response_kw)[39m
+[32m    792[39m [38;5;66;03m# Make the request on the HTTPConnection object[39;00m
+[32m--> [39m[32m793[39m response = [30;43mself[39;49m[30;43m.[39;49m[30;43m_make_request[39;49m[30;43m([39;49m
+[32m    794[39m [30;43m    [39;49m[30;43mconn[39;49m[30;43m,[39;49m
+[32m    795[39m [30;43m    [39;49m[30;43mmethod[39;49m[30;43m,[39;49m
+[32m    796[39m [30;43m    [39;49m[30;43murl[39;49m[30;43m,[39;49m
+[32m    797[39m [30;43m    [39;49m[30;43mtimeout[39;49m[30;43m=[39;49m[30;43mtimeout_obj[39;49m[30;43m,[39;49m
+[32m    798[39m [30;43m    [39;49m[30;43mbody[39;49m[30;43m=[39;49m[30;43mbody[39;49m[30;43m,[39;49m
+[32m    799[39m [30;43m    [39;49m[30;43mheaders[39;49m[30;43m=[39;49m[30;43mheaders[39;49m[30;43m,[39;49m
+[32m    800[39m [30;43m    [39;49m[30;43mchunked[39;49m[30;43m=[39;49m[30;43mchunked[39;49m[30;43m,[39;49m
+[32m    801[39m [30;43m    [39;49m[30;43mretries[39;49m[30;43m=[39;49m[30;43mretries[39;49m[30;43m,[39;49m
+[32m    802[39m [30;43m    [39;49m[30;43mresponse_conn[39;49m[30;43m=[39;49m[30;43mresponse_conn[39;49m[30;43m,[39;49m
+[32m    803[39m [30;43m    [39;49m[30;43mpreload_content[39;49m[30;43m=[39;49m[30;43mpreload_content[39;49m[30;43m,[39;49m
+[32m    804[39m [30;43m    [39;49m[30;43mdecode_content[39;49m[30;43m=[39;49m[30;43mdecode_content[39;49m[30;43m,[39;49m
+[32m    805[39m [30;43m    [39;49m[30;43m*[39;49m[30;43m*[39;49m[30;43mresponse_kw[39;49m[30;43m,[39;49m
+[32m    806[39m [30;43m[39;49m[30;43m)[39;49m
+[32m    808[39m [38;5;66;03m# Everything went great![39;00m
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py:540[39m, in [36mHTTPConnectionPool._make_request[39m[34m(self, conn, method, url, body, headers, retries, timeout, chunked, response_conn, preload_content, decode_content, enforce_content_length)[39m
+[32m    539[39m [38;5;28;01mtry[39;00m:
+[32m--> [39m[32m540[39m     response = [30;43mconn[39;49m[30;43m.[39;49m[30;43mgetresponse[39;49m[30;43m([39;49m[30;43m)[39;49m
+[32m    541[39m [38;5;28;01mexcept[39;00m (BaseSSLError, [38;5;167;01mOSError[39;00m) [38;5;28;01mas[39;00m e:
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/urllib3/connection.py:638[39m, in [36mHTTPConnection.getresponse[39m[34m(self)[39m
+[32m    637[39m [38;5;66;03m# Get the response from http.client.HTTPConnection[39;00m
+[32m--> [39m[32m638[39m httplib_response = [30;43msuper[39;49m[30;43m([39;49m[30;43m)[39;49m[30;43m.[39;49m[30;43mgetresponse[39;49m[30;43m([39;49m[30;43m)[39;49m
+[32m    640[39m [38;5;28;01mtry[39;00m:
+
+[36mFile [39m[32m~/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/http/client.py:1450[39m, in [36mHTTPConnection.getresponse[39m[34m(self)[39m
+[32m   1449[39m [38;5;28;01mtry[39;00m:
+[32m-> [39m[32m1450[39m     [30;43mresponse[39;49m[30;43m.[39;49m[30;43mbegin[39;49m[30;43m([39;49m[30;43m)[39;49m
+[32m   1451[39m [38;5;28;01mexcept[39;00m [38;5;167;01mConnectionError[39;00m:
+
+[36mFile [39m[32m~/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/http/client.py:336[39m, in [36mHTTPResponse.begin[39m[34m(self)[39m
+[32m    335[39m [38;5;28;01mwhile[39;00m [38;5;28;01mTrue[39;00m:
+[32m--> [39m[32m336[39m     version, status, reason = [30;43mself[39;49m[30;43m.[39;49m[30;43m_read_status[39;49m[30;43m([39;49m[30;43m)[39;49m
+[32m    337[39m     [38;5;28;01mif[39;00m status != CONTINUE:
+
+[36mFile [39m[32m~/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/http/client.py:305[39m, in [36mHTTPResponse._read_status[39m[34m(self)[39m
+[32m    302[39m [38;5;28;01mif[39;00m [38;5;129;01mnot[39;00m line:
+[32m    303[39m     [38;5;66;03m# Presumably, the server closed the connection before[39;00m
+[32m    304[39m     [38;5;66;03m# sending a valid response.[39;00m
+[32m--> [39m[32m305[39m     [38;5;28;01mraise[39;00m RemoteDisconnected([33m"[39m[33mRemote end closed connection without[39m[33m"[39m
+[32m    306[39m                              [33m"[39m[33m response[39m[33m"[39m)
+[32m    307[39m [38;5;28;01mtry[39;00m:
+
+[31mProtocolError[39m: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+
+During handling of the above exception, another exception occurred:
+
+[31mConnectionError[39m                           Traceback (most recent call last)
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/retries.py:38[39m, in [36mretried.<locals>.decorator.<locals>.wrapper[39m[34m(*args, **kwargs)[39m
+[32m     37[39m [38;5;28;01mtry[39;00m:
+[32m---> [39m[32m38[39m     [38;5;28;01mreturn[39;00m [30;43mfunc[39;49m[30;43m([39;49m[30;43m*[39;49m[30;43margs[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m*[39;49m[30;43m*[39;49m[30;43mkwargs[39;49m[30;43m)[39;49m
+[32m     39[39m [38;5;28;01mexcept[39;00m [38;5;167;01mException[39;00m [38;5;28;01mas[39;00m err:
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/_base_client.py:326[39m, in [36m_BaseClient._perform[39m[34m(self, method, url, query, headers, body, raw, files, data, auth)[39m
+[32m    325[39m     headers = {[33m"[39m[33mContent-Type[39m[33m"[39m: [33m"[39m[33mapplication/json[39m[33m"[39m, **(headers [38;5;129;01mor[39;00m {})}
+[32m--> [39m[32m326[39m response = [30;43mself[39;49m[30;43m.[39;49m[30;43m_session[39;49m[30;43m.[39;49m[30;43mrequest[39;49m[30;43m([39;49m
+[32m    327[39m [30;43m    [39;49m[30;43mmethod[39;49m[30;43m,[39;49m
+[32m    328[39m [30;43m    [39;49m[30;43murl[39;49m[30;43m,[39;49m
+[32m    329[39m [30;43m    [39;49m[30;43mparams[39;49m[30;43m=[39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43m_fix_query_string[39;49m[30;43m([39;49m[30;43mquery[39;49m[30;43m)[39;49m[30;43m,[39;49m
+[32m    330[39m [30;43m    [39;49m[30;43mjson[39;49m[30;43m=[39;49m[30;43;01mNone[39;49;00m[30;43m [39;49m[30;43;01mif[39;49;00m[30;43m [39;49m[30;43mjson_data[39;49m[30;43m [39;49m[30;43;01mis[39;49;00m[30;43m [39;49m[30;43;01mnot[39;49;00m[30;43m [39;49m[30;43;01mNone[39;49;00m[30;43m [39;49m[30;43;01melse[39;49;00m[30;43m [39;49m[30;43mbody[39;49m[30;43m,[39;49m
+[32m    331[39m [30;43m    [39;49m[30;43mheaders[39;49m[30;43m=[39;49m[30;43mheaders[39;49m[30;43m,[39;49m
+[32m    332[39m [30;43m    [39;49m[30;43mfiles[39;49m[30;43m=[39;49m[30;43mfiles[39;49m[30;43m,[39;49m
+[32m    333[39m [30;43m    [39;49m[30;43mdata[39;49m[30;43m=[39;49m[30;43mjson_data[39;49m[30;43m [39;49m[30;43;01mif[39;49;00m[30;43m [39;49m[30;43mjson_data[39;49m[30;43m [39;49m[30;43;01mis[39;49;00m[30;43m [39;49m[30;43;01mnot[39;49;00m[30;43m [39;49m[30;43;01mNone[39;49;00m[30;43m [39;49m[30;43;01melse[39;49;00m[30;43m [39;49m[30;43mdata[39;49m[30;43m,[39;49m
+[32m    334[39m [30;43m    [39;49m[30;43mauth[39;49m[30;43m=[39;49m[30;43mauth[39;49m[30;43m,[39;49m
+[32m    335[39m [30;43m    [39;49m[30;43mstream[39;49m[30;43m=[39;49m[30;43mraw[39;49m[30;43m,[39;49m
+[32m    336[39m [30;43m    [39;49m[30;43mtimeout[39;49m[30;43m=[39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43m_http_timeout_seconds[39;49m[30;43m,[39;49m
+[32m    337[39m [30;43m[39;49m[30;43m)[39;49m
+[32m    338[39m [38;5;28mself[39m._record_request_log(response, raw=raw [38;5;129;01mor[39;00m data [38;5;129;01mis[39;00m [38;5;129;01mnot[39;00m [38;5;28;01mNone[39;00m [38;5;129;01mor[39;00m files [38;5;129;01mis[39;00m [38;5;129;01mnot[39;00m [38;5;28;01mNone[39;00m)
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/requests/sessions.py:651[39m, in [36mSession.request[39m[34m(self, method, url, params, data, headers, cookies, files, auth, timeout, allow_redirects, proxies, hooks, stream, verify, cert, json)[39m
+[32m    650[39m send_kwargs.update(settings)
+[32m--> [39m[32m651[39m resp = [30;43mself[39;49m[30;43m.[39;49m[30;43msend[39;49m[30;43m([39;49m[30;43mprep[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m*[39;49m[30;43m*[39;49m[30;43msend_kwargs[39;49m[30;43m)[39;49m
+[32m    653[39m [38;5;28;01mreturn[39;00m resp
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/requests/sessions.py:784[39m, in [36mSession.send[39m[34m(self, request, **kwargs)[39m
+[32m    783[39m [38;5;66;03m# Send the request[39;00m
+[32m--> [39m[32m784[39m r = [30;43madapter[39;49m[30;43m.[39;49m[30;43msend[39;49m[30;43m([39;49m[30;43mrequest[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m*[39;49m[30;43m*[39;49m[30;43mkwargs[39;49m[30;43m)[39;49m
+[32m    786[39m [38;5;66;03m# Total elapsed time of the request (approximately)[39;00m
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/requests/adapters.py:711[39m, in [36mHTTPAdapter.send[39m[34m(self, request, stream, timeout, verify, cert, proxies)[39m
+[32m    710[39m [38;5;28;01mexcept[39;00m (ProtocolError, [38;5;167;01mOSError[39;00m) [38;5;28;01mas[39;00m err:
+[32m--> [39m[32m711[39m     [38;5;28;01mraise[39;00m [38;5;167;01mConnectionError[39;00m(err, request=request)
+[32m    713[39m [38;5;28;01mexcept[39;00m MaxRetryError [38;5;28;01mas[39;00m e:
+
+[31mConnectionError[39m: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+
+The above exception was the direct cause of the following exception:
+
+[31mTimeoutError[39m                              Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[5][39m[32m, line 16[39m
+[32m     12[39m         time.sleep([32m20[39m)
+[32m     13[39m     [38;5;28;01massert[39;00m u == [33m"COMPLETED"[39m, u
+[32m     14[39m [38;5;28;01mexcept[39;00m Exception [38;5;28;01mas[39;00m e:
+[32m     15[39m     [38;5;28;01mif[39;00m [33m"does not exist"[39m [38;5;28;01mnot[39;00m [38;5;28;01min[39;00m str(e) [38;5;28;01mand[39;00m type(e).__name__ != [33m"NotFound"[39m:
+[32m---> [39m[32m16[39m         [38;5;28;01mraise[39;00m
+[32m     17[39m     w.database.create_synced_database_table(SyncedDatabaseTable(
+[32m     18[39m         name=SYNCED, database_instance_name=INSTANCE, logical_database_name=PGDB,
+[32m     19[39m         spec=SyncedTableSpec(source_table_full_name=f"{C}.gold.replenishment_alerts", primary_key_columns=["alert_id"],
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/service/pipelines.py:6837[39m, in [36mPipelinesAPI.get_update[39m[34m(self, pipeline_id, update_id)[39m
+[32m   6834[39m [38;5;28;01mif[39;00m cfg.workspace_id:
+[32m   6835[39m     headers[[33m"[39m[33mX-Databricks-Workspace-Id[39m[33m"[39m] = cfg.workspace_id
+[32m-> [39m[32m6837[39m res = [30;43mself[39;49m[30;43m.[39;49m[30;43m_api[39;49m[30;43m.[39;49m[30;43mdo[39;49m[30;43m([39;49m[30;43m"[39;49m[30;43mGET[39;49m[30;43m"[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mf[39;49m[30;43m"[39;49m[30;43m/api/2.0/pipelines/[39;49m[30;43;01m{[39;49;00m[30;43mpipeline_id[39;49m[30;43;01m}[39;49;00m[30;43m/updates/[39;49m[30;43;01m{[39;49;00m[30;43mupdate_id[39;49m[30;43;01m}[39;49;00m[30;43m"[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mheaders[39;49m[30;43m=[39;49m[30;43mheaders[39;49m[30;43m)[39;49m
+[32m   6838[39m [38;5;28;01mreturn[39;00m GetUpdateResponse.from_dict(res)
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/core.py:96[39m, in [36mApiClient.do[39m[34m(self, method, path, url, query, headers, body, raw, files, data, auth, response_headers)[39m
+[32m     92[39m [38;5;66;03m# Merge custom headers with request-specific headers[39;00m
+[32m     93[39m [38;5;66;03m# Request-specific headers take precedence[39;00m
+[32m     94[39m merged_headers = {**[38;5;28mself[39m._cfg._custom_headers, **(headers [38;5;129;01mor[39;00m {})}
+[32m---> [39m[32m96[39m [38;5;28;01mreturn[39;00m [30;43mself[39;49m[30;43m.[39;49m[30;43m_api_client[39;49m[30;43m.[39;49m[30;43mdo[39;49m[30;43m([39;49m
+[32m     97[39m [30;43m    [39;49m[30;43mmethod[39;49m[30;43m=[39;49m[30;43mmethod[39;49m[30;43m,[39;49m
+[32m     98[39m [30;43m    [39;49m[30;43murl[39;49m[30;43m=[39;49m[30;43murl[39;49m[30;43m,[39;49m
+[32m     99[39m [30;43m    [39;49m[30;43mquery[39;49m[30;43m=[39;49m[30;43mquery[39;49m[30;43m,[39;49m
+[32m    100[39m [30;43m    [39;49m[30;43mheaders[39;49m[30;43m=[39;49m[30;43mmerged_headers[39;49m[30;43m,[39;49m
+[32m    101[39m [30;43m    [39;49m[30;43mbody[39;49m[30;43m=[39;49m[30;43mbody[39;49m[30;43m,[39;49m
+[32m    102[39m [30;43m    [39;49m[30;43mraw[39;49m[30;43m=[39;49m[30;43mraw[39;49m[30;43m,[39;49m
+[32m    103[39m [30;43m    [39;49m[30;43mfiles[39;49m[30;43m=[39;49m[30;43mfiles[39;49m[30;43m,[39;49m
+[32m    104[39m [30;43m    [39;49m[30;43mdata[39;49m[30;43m=[39;49m[30;43mdata[39;49m[30;43m,[39;49m
+[32m    105[39m [30;43m    [39;49m[30;43mauth[39;49m[30;43m=[39;49m[30;43mauth[39;49m[30;43m,[39;49m
+[32m    106[39m [30;43m    [39;49m[30;43mresponse_headers[39;49m[30;43m=[39;49m[30;43mresponse_headers[39;49m[30;43m,[39;49m
+[32m    107[39m [30;43m[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/_base_client.py:230[39m, in [36m_BaseClient.do[39m[34m(self, method, url, query, headers, body, raw, files, data, auth, response_headers)[39m
+[32m    227[39m     logger.debug([33mf[39m[33m"[39m[33mRetry disabled for non-seekable stream: type=[39m[38;5;132;01m{[39;00m[38;5;28mtype[39m(data)[38;5;132;01m}[39;00m[33m"[39m)
+[32m    228[39m     call = [38;5;28mself[39m._perform
+[32m--> [39m[32m230[39m response = [30;43mcall[39;49m[30;43m([39;49m
+[32m    231[39m [30;43m    [39;49m[30;43mmethod[39;49m[30;43m,[39;49m
+[32m    232[39m [30;43m    [39;49m[30;43murl[39;49m[30;43m,[39;49m
+[32m    233[39m [30;43m    [39;49m[30;43mquery[39;49m[30;43m=[39;49m[30;43mquery[39;49m[30;43m,[39;49m
+[32m    234[39m [30;43m    [39;49m[30;43mheaders[39;49m[30;43m=[39;49m[30;43mheaders[39;49m[30;43m,[39;49m
+[32m    235[39m [30;43m    [39;49m[30;43mbody[39;49m[30;43m=[39;49m[30;43mbody[39;49m[30;43m,[39;49m
+[32m    236[39m [30;43m    [39;49m[30;43mraw[39;49m[30;43m=[39;49m[30;43mraw[39;49m[30;43m,[39;49m
+[32m    237[39m [30;43m    [39;49m[30;43mfiles[39;49m[30;43m=[39;49m[30;43mfiles[39;49m[30;43m,[39;49m
+[32m    238[39m [30;43m    [39;49m[30;43mdata[39;49m[30;43m=[39;49m[30;43mdata[39;49m[30;43m,[39;49m
+[32m    239[39m [30;43m    [39;49m[30;43mauth[39;49m[30;43m=[39;49m[30;43mauth[39;49m[30;43m,[39;49m
+[32m    240[39m [30;43m[39;49m[30;43m)[39;49m
+[32m    242[39m resp = [38;5;28mdict[39m()
+[32m    243[39m [38;5;28;01mfor[39;00m header [38;5;129;01min[39;00m response_headers [38;5;28;01mif[39;00m response_headers [38;5;28;01melse[39;00m []:
+
+[36mFile [39m[32m~/retail-stockout-prevention/.venv/lib/python3.12/site-packages/databricks/sdk/retries.py:71[39m, in [36mretried.<locals>.decorator.<locals>.wrapper[39m[34m(*args, **kwargs)[39m
+[32m     69[39m [38;5;28;01mif[39;00m max_attempts [38;5;129;01mis[39;00m [38;5;129;01mnot[39;00m [38;5;28;01mNone[39;00m [38;5;129;01mand[39;00m attempt > max_attempts:
+[32m     70[39m     [38;5;28;01mraise[39;00m [38;5;167;01mRuntimeError[39;00m([33mf[39m[33m"[39m[33mExceeded max retry attempts ([39m[38;5;132;01m{[39;00mmax_attempts[38;5;132;01m}[39;00m[33m)[39m[33m"[39m) [38;5;28;01mfrom[39;00m[38;5;250m [39m[34;01mlast_err[39;00m
+[32m---> [39m[32m71[39m [38;5;28;01mraise[39;00m [38;5;167;01mTimeoutError[39;00m([33mf[39m[33m"[39m[33mTimed out after [39m[38;5;132;01m{[39;00mtimeout[38;5;132;01m}[39;00m[33m"[39m) [38;5;28;01mfrom[39;00m[38;5;250m [39m[34;01mlast_err[39;00m
+
+[31mTimeoutError[39m: Timed out after 0:05:00
+
+=== 2026-11-30T01:30:08Z executing notebooks/04_lakebase_and_loop.ipynb
+[NbConvertApp] Converting notebook notebooks/04_lakebase_and_loop.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 25323 bytes to notebooks/04_lakebase_and_loop.ipynb
+=== 2026-11-30T01:31:38Z finished notebooks/04_lakebase_and_loop.ipynb
+=== 2026-11-30T16:19:24Z executing notebooks/02_score_and_explain.ipynb
+[NbConvertApp] Converting notebook notebooks/02_score_and_explain.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 45001 bytes to notebooks/02_score_and_explain.ipynb
+=== 2026-11-30T16:25:14Z finished notebooks/02_score_and_explain.ipynb
+=== 2026-11-30T16:26:21Z executing notebooks/02_score_and_explain.ipynb
+[NbConvertApp] Converting notebook notebooks/02_score_and_explain.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 47605 bytes to notebooks/02_score_and_explain.ipynb
+=== 2026-11-30T16:31:26Z finished notebooks/02_score_and_explain.ipynb
+=== 2026-11-30T16:35:43Z executing notebooks/04_lakebase_and_loop.ipynb
+[NbConvertApp] Converting notebook notebooks/04_lakebase_and_loop.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 26451 bytes to notebooks/04_lakebase_and_loop.ipynb
+=== 2026-11-30T16:36:55Z finished notebooks/04_lakebase_and_loop.ipynb
+=== 2026-11-30T21:16:40Z executing notebooks/02_score_and_explain.ipynb
+[NbConvertApp] Converting notebook notebooks/02_score_and_explain.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 65312 bytes to notebooks/02_score_and_explain.ipynb
+=== 2026-11-30T21:27:24Z finished notebooks/02_score_and_explain.ipynb
+=== 2026-11-30T21:27:49Z executing notebooks/04_lakebase_and_loop.ipynb
+[NbConvertApp] Converting notebook notebooks/04_lakebase_and_loop.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 26458 bytes to notebooks/04_lakebase_and_loop.ipynb
+=== 2026-11-30T21:29:04Z finished notebooks/04_lakebase_and_loop.ipynb

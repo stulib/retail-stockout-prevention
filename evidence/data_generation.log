@@ -1,0 +1,4 @@
+rows per feed: {'pos_sales': 4500000, 'inventory': 4500000, 'shipments': 274667, 'promotions': 2000, 'weather': 748, 'stores': 50, 'products': 500, 'true_demand': 4500000}
+dirty rows injected: {'null_sku': 2250, 'negative_units': 2250, 'unknown_store': 2250}
+stockout store-sku-days: 8.07%
+date range: 2026-02-01 .. 2026-07-30

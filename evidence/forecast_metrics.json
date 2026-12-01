@@ -1,0 +1,15 @@
+{
+  "wape_model": 0.3323581700650259,
+  "wape_baseline": 0.5061284298649337,
+  "mape_model": 0.47167103550318445,
+  "mape_baseline": 0.6807026836130174,
+  "bias_model": 0.009783977697091165,
+  "best_iteration": 1999.0,
+  "wape_improvement_pct": 0.34333234322814155,
+  "train_rows": 2841403,
+  "test_rows": 641360,
+  "cutoff_date": "2026-07-02",
+  "max_date": "2026-07-30",
+  "run_id": "4249c07998d2477a87fb258d19cc6afb",
+  "model_version": 5
+}

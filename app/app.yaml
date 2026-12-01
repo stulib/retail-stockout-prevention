@@ -1,0 +1,8 @@
+command: ["streamlit", "run", "app.py", "--server.headless", "true"]
+env:
+  - name: GENIE_SPACE_ID
+    valueFrom: genie-space
+  - name: LAKEBASE_INSTANCE
+    value: freshmart-lb
+  - name: LAKEBASE_DB
+    value: freshmart

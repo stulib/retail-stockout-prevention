@@ -1,0 +1,27 @@
+bundle:
+  name: freshmart-stockout
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - data/**
+    - .venv/**
+    - .state/**
+    - deck/**
+
+variables:
+  catalog:
+    default: freshmart
+  warehouse_id:
+    description: Serverless SQL warehouse id
+  llm_endpoint:
+    description: Foundation Model serving endpoint used by ai_query
+  genie_space_id:
+    description: Genie space id (set after Task 11)
+    default: ""
+
+targets:
+  dev:
+    default: true
